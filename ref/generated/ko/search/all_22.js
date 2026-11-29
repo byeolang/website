@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['검증_0',['검증',['../ak-architecture-core.html#autotoc_md474',1,'코드 검증'],['../an-testing-guide.html#autotoc_md523',1,'파싱 결과 검증'],['../ak-architecture-core.html#autotoc_md480',1,'verifier 클래스 - 코드 검증']]],
-  ['검증_20매크로_1',['Google Test 검증 매크로',['../an-testing-guide.html#autotoc_md515',1,'']]],
-  ['검증_20완료_20코드_20표시_3a_20verified_2',['검증 완료 코드 표시: verified',['../ao-document-convention.html#autotoc_md579',1,'']]]
+  ['걸린_20위치_0',['pin이 걸린 위치',['../ac-build-structure.html#autotoc_md91',1,'']]]
 ];

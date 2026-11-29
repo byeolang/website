@@ -16,7 +16,7 @@ var searchData=
   ['setret_13',['setRet',['../classby_1_1frame.html#a990636d0626c72b90533641cf2bd8e9d',1,'by::frame']]],
   ['setreturnable_14',['setReturnable',['../classby_1_1visitor.html#a30e01f0ab6bf62cb9bb5a75e3a70c728',1,'by::visitor']]],
   ['setscan_15',['setScan',['../classby_1_1stela_parser.html#a14a128112208d683b787a5e94f5291bc',1,'by::stelaParser::setScan()'],['../classby_1_1parser.html#a111606c5231246d600574b78e3e32e6c',1,'by::parser::setScan()']]],
-  ['stela_16',['stela',['../classby_1_1stela.html#a94b8ebbb3bb9577e5002b146a83a0163',1,'by::stela']]],
+  ['stela_16',['stela',['../classby_1_1stela.html#ae4de547b9f4dea562c1a96efbe539ad1',1,'by::stela']]],
   ['stepbackward_17',['stepBackward',['../classby_1_1cp_iter.html#a90054a273758c9e9fa4d744ac439ab77',1,'by::cpIter']]],
   ['stepforward_18',['stepForward',['../classby_1_1cp_iter.html#ab1311b55812e45195bf668ee4f71e5b7',1,'by::cpIter::stepForward()'],['../classnarr_iteration.html#a58ef53cbe1221dd4560a482033f0fc55',1,'narrIteration::stepForward()'],['../classnmap_iteration.html#a872350a8c8fee2a00e0b8d2bd856b19f',1,'nmapIteration::stepForward()'],['../classnseq_iteration.html#a76ea358588e27c62f8d99077a4f13c28',1,'nseqIteration::stepForward()']]],
   ['suball_19',['subAll',['../classby_1_1node.html#a331ff4f9b78b53cb893dfaaa6d9645de',1,'by::node']]],

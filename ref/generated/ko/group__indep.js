@@ -31,6 +31,11 @@ var group__indep =
       [ "logStack", "classby_1_1errorable.html#ab149ee2a13c9a0f90ac9a3937f553254", null ]
     ] ],
     [ "by::line", "classby_1_1line.html", null ],
+    [ "by::smap< K, V, MAP >", "classby_1_1smap.html", [
+      [ "iterator", "classby_1_1smap_1_1iterator.html", null ],
+      [ "wrap", "structby_1_1smap_1_1wrap.html", null ],
+      [ "erase", "classby_1_1smap.html#aba4cd82a873ed62cc38c06c7ab57a026", null ]
+    ] ],
     [ "by::tmay< T >", "classby_1_1tmay.html", [
       [ "get", "classby_1_1tmay.html#af76f377d208aa339337c0c4a486e9110", null ],
       [ "get", "classby_1_1tmay.html#a8b74d95455c8c7906c75b253d86d6640", null ]
@@ -52,5 +57,6 @@ var group__indep =
     [ "BY_OVERLOAD", "group__indep.html#ga898e125d079d4eb8d0b9f339c0fa259f", null ],
     [ "BY_PAIR_1", "group__indep.html#gaf71175db71a64f99bbf5fc4504445c35", null ],
     [ "BY_SIDE_FUNC", "group__indep.html#gaf9728243b720c9bd25896286411e6e11", null ],
-    [ "TO", "group__indep.html#gab66a6cdf25aca4c8eeb667e884fc905a", null ]
+    [ "TO", "group__indep.html#gab66a6cdf25aca4c8eeb667e884fc905a", null ],
+    [ "by::smultimap", "group__indep.html#ga66bd778e7f472c158bc0d45cb3dd85f4", null ]
 ];

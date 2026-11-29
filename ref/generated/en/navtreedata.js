@@ -25,6 +25,7 @@
 var NAVTREE =
 [
   [ "byeol", "index.html", [
+    [ "Hello!", "index.html", null ],
     [ "Modules", "topics.html", "topics" ],
     [ "Class Index", "classes.html", null ],
     [ "File List", "files.html", "files" ]
@@ -33,8 +34,12 @@ var NAVTREE =
 
 var NAVTREEINDEX =
 [
-"adam_8hpp.html",
-"filter_8hpp.html"
+"_f_b_o_expr_8hpp.html",
+"classby_1_1def_var_expr.html",
+"classby_1_1pool.html#a84c0b9783cc6ef4674cdec2e4c7aff3d",
+"dir_3219867a053bcd8b5ed6b13c28d7b84c.html",
+"module_2core_2ast_8hpp.html",
+"tbridge_closure_8hpp.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

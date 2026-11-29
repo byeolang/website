@@ -14,5 +14,5 @@ var searchData=
   ['iter_11',['iter',['../classiter.html',1,'']]],
   ['iterable_12',['iterable',['../classiterable.html',1,'']]],
   ['iteration_13',['iteration',['../classiteration.html',1,'']]],
-  ['iterator_14',['iterator',['../classby_1_1smultimap_1_1iterator.html',1,'by::smultimap']]]
+  ['iterator_14',['iterator',['../classby_1_1smap_1_1iterator.html',1,'by::smap']]]
 ];

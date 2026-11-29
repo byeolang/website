@@ -186,11 +186,17 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>rel</b> ()</td></tr>
 <tr class="memitem:a6a7cc336cb31b6bb393af9b37989976f" id="r_a6a7cc336cb31b6bb393af9b37989976f"><td class="memItemLeft" align="right" valign="top">nint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a7cc336cb31b6bb393af9b37989976f">onTokenComma</a> (nint <a class="el" href="classby_1_1tweak.html">tok</a>)</td></tr>
 <tr class="memdesc:a6a7cc336cb31b6bb393af9b37989976f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles the comma token.  <br /></td></tr>
 <tr class="separator:a6a7cc336cb31b6bb393af9b37989976f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aadb9a60d226f8ab294f341d9238ac2e9" id="r_aadb9a60d226f8ab294f341d9238ac2e9"><td class="memItemLeft" align="right" valign="top"><a id="aadb9a60d226f8ab294f341d9238ac2e9" name="aadb9a60d226f8ab294f341d9238ac2e9"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>onTokenIndent</b> ()</td></tr>
+<tr class="separator:aadb9a60d226f8ab294f341d9238ac2e9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4d15c47b2972df42020cde0858df8ac5" id="r_a4d15c47b2972df42020cde0858df8ac5"><td class="memItemLeft" align="right" valign="top"><a id="a4d15c47b2972df42020cde0858df8ac5" name="a4d15c47b2972df42020cde0858df8ac5"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>onTokenDedent</b> ()</td></tr>
+<tr class="separator:a4d15c47b2972df42020cde0858df8ac5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2eeb608b2f3a2679d7483803eaedc7b3" id="r_a2eeb608b2f3a2679d7483803eaedc7b3"><td class="memItemLeft" align="right" valign="top">nint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2eeb608b2f3a2679d7483803eaedc7b3">onIndent</a> (ncnt col, nint <a class="el" href="classby_1_1tweak.html">tok</a>)</td></tr>
 <tr class="memdesc:a2eeb608b2f3a2679d7483803eaedc7b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles an increase in indentation.  <br /></td></tr>
 <tr class="separator:a2eeb608b2f3a2679d7483803eaedc7b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae86562b13cfeec03f8bf61ccc0226154" id="r_ae86562b13cfeec03f8bf61ccc0226154"><td class="memItemLeft" align="right" valign="top">nint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae86562b13cfeec03f8bf61ccc0226154">onDedent</a> (ncnt col, nint <a class="el" href="classby_1_1tweak.html">tok</a>)</td></tr>
-<tr class="memdesc:ae86562b13cfeec03f8bf61ccc0226154"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles a decrease in indentation.  <br /></td></tr>
+<tr class="memdesc:ae86562b13cfeec03f8bf61ccc0226154"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles a decrease in indentation. this handler makes <code>DEDENT</code> token and don't manipulate actual indentation level.<code>_indents</code>. that level will be reduced when the parser mets <code>DEDENT</code> token  <br /></td></tr>
 <tr class="separator:ae86562b13cfeec03f8bf61ccc0226154"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa8126f9843f87ccbc37510c074a0ce28" id="r_aa8126f9843f87ccbc37510c074a0ce28"><td class="memItemLeft" align="right" valign="top">nint&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa8126f9843f87ccbc37510c074a0ce28">onIgnoreIndent</a> (nint <a class="el" href="classby_1_1tweak.html">tok</a>)</td></tr>
 <tr class="memdesc:aa8126f9843f87ccbc37510c074a0ce28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles ignoring indentation (e.g., for inline blocks).  <br /></td></tr>
@@ -198,6 +204,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>rel</b> ()</td></tr>
 <tr class="memitem:aa28a51c35babe9656a0e61519512d79f" id="r_aa28a51c35babe9656a0e61519512d79f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classby_1_1tweak.html">nchar</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa28a51c35babe9656a0e61519512d79f">onScanUnexpected</a> (<a class="el" href="classby_1_1tweak.html">const</a> <a class="el" href="classby_1_1tweak.html">nchar</a> *<a class="el" href="classby_1_1tweak.html">token</a>)</td></tr>
 <tr class="memdesc:aa28a51c35babe9656a0e61519512d79f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles an unexpected token encountered during scanning.  <br /></td></tr>
 <tr class="separator:aa28a51c35babe9656a0e61519512d79f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad12fefc1b72951bb67cd72a6efa3f8fc" id="r_ad12fefc1b72951bb67cd72a6efa3f8fc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad12fefc1b72951bb67cd72a6efa3f8fc">onComment</a> (<a class="el" href="classby_1_1tweak.html">const</a> <a class="el" href="classby_1_1tweak.html">nchar</a> *<a class="el" href="classby_1_1tweak.html">text</a>)</td></tr>
+<tr class="memdesc:ad12fefc1b72951bb67cd72a6efa3f8fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Collects a piece of comment text the scanner would otherwise drop.  <br /></td></tr>
+<tr class="separator:ad12fefc1b72951bb67cd72a6efa3f8fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5751f91768f6c7dadd3f5f5474561316" id="r_a5751f91768f6c7dadd3f5f5474561316"><td class="memItemLeft" align="right" valign="top"><a id="a5751f91768f6c7dadd3f5f5474561316" name="a5751f91768f6c7dadd3f5f5474561316"></a>
+<a class="el" href="classby_1_1stela.html">stela</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>onLineComment</b> (<a class="el" href="classby_1_1tweak.html">const</a> std::string &amp;<a class="el" href="classby_1_1tweak.html">text</a>)</td></tr>
+<tr class="separator:a5751f91768f6c7dadd3f5f5474561316"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a91e8fef814ae424ebee6c255ee9df291" id="r_a91e8fef814ae424ebee6c255ee9df291"><td class="memItemLeft" align="right" valign="top"><a id="a91e8fef814ae424ebee6c255ee9df291" name="a91e8fef814ae424ebee6c255ee9df291"></a>
 <a class="el" href="classby_1_1stela.html">stela</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>onDefBlock</b> (<a class="el" href="classby_1_1stela.html">stela</a> *<a class="el" href="classby_1_1tweak.html">stmt</a>)</td></tr>
 <tr class="separator:a91e8fef814ae424ebee6c255ee9df291"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -229,12 +241,15 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>rel</b> ()</td></tr>
 <tr class="memitem:a2dd1c1180b36402bd1701d7d30895d98" id="r_a2dd1c1180b36402bd1701d7d30895d98"><td class="memItemLeft" align="right" valign="top"><a id="a2dd1c1180b36402bd1701d7d30895d98" name="a2dd1c1180b36402bd1701d7d30895d98"></a>
 <a class="el" href="classby_1_1stela.html">stela</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>onDefArray</b> (<a class="el" href="classby_1_1stela.html">stela</a> &amp;elem)</td></tr>
 <tr class="separator:a2dd1c1180b36402bd1701d7d30895d98"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2cddc649728cd2e7ef9c5a0c2f07fb6e" id="r_a2cddc649728cd2e7ef9c5a0c2f07fb6e"><td class="memItemLeft" align="right" valign="top"><a id="a2cddc649728cd2e7ef9c5a0c2f07fb6e" name="a2cddc649728cd2e7ef9c5a0c2f07fb6e"></a>
-<a class="el" href="classby_1_1stela.html">stela</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>onDefArray</b> (<a class="el" href="classby_1_1stela.html">stela</a> &amp;as, <a class="el" href="classby_1_1stela.html">stela</a> &amp;elem)</td></tr>
-<tr class="separator:a2cddc649728cd2e7ef9c5a0c2f07fb6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa53028732e22939666ed329933e47517" id="r_aa53028732e22939666ed329933e47517"><td class="memItemLeft" align="right" valign="top"><a id="aa53028732e22939666ed329933e47517" name="aa53028732e22939666ed329933e47517"></a>
-<a class="el" href="classby_1_1stela.html">stela</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>onCompilationUnit</b> (<a class="el" href="classby_1_1stela.html">stela</a> *<a class="el" href="classby_1_1tweak.html">blk</a>)</td></tr>
-<tr class="separator:aa53028732e22939666ed329933e47517"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae2b34370a0ec2b8859e3f9f9cc40df08" id="r_ae2b34370a0ec2b8859e3f9f9cc40df08"><td class="memItemLeft" align="right" valign="top"><a id="ae2b34370a0ec2b8859e3f9f9cc40df08" name="ae2b34370a0ec2b8859e3f9f9cc40df08"></a>
+<a class="el" href="classby_1_1stela.html">stela</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>onDefArrayElem</b> (<a class="el" href="classby_1_1stela.html">stela</a> &amp;elem)</td></tr>
+<tr class="separator:ae2b34370a0ec2b8859e3f9f9cc40df08"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9019af6c0024be61da243c12d74c796e" id="r_a9019af6c0024be61da243c12d74c796e"><td class="memItemLeft" align="right" valign="top"><a id="a9019af6c0024be61da243c12d74c796e" name="a9019af6c0024be61da243c12d74c796e"></a>
+<a class="el" href="classby_1_1stela.html">stela</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>onDefArrayElem</b> (<a class="el" href="classby_1_1stela.html">stela</a> &amp;<a class="el" href="classby_1_1arr.html">arr</a>, <a class="el" href="classby_1_1stela.html">stela</a> &amp;<a class="el" href="classby_1_1tweak.html">elems</a>)</td></tr>
+<tr class="separator:a9019af6c0024be61da243c12d74c796e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a68eef202e7b80dbadd04bf3dd63c305b" id="r_a68eef202e7b80dbadd04bf3dd63c305b"><td class="memItemLeft" align="right" valign="top"><a id="a68eef202e7b80dbadd04bf3dd63c305b" name="a68eef202e7b80dbadd04bf3dd63c305b"></a>
+<a class="el" href="classby_1_1stela.html">stela</a> *&#160;</td><td class="memItemRight" valign="bottom"><b>onCompilationUnit</b> (<a class="el" href="classby_1_1stela.html">stela</a> *<a class="el" href="classby_1_1tweak.html">root</a>)</td></tr>
+<tr class="separator:a68eef202e7b80dbadd04bf3dd63c305b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a6e1284a605428cf15c4f41fd69fc26a4" id="r_a6e1284a605428cf15c4f41fd69fc26a4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e1284a605428cf15c4f41fd69fc26a4">onParseErr</a> (<a class="el" href="classby_1_1tweak.html">const</a> std::string &amp;msg, <a class="el" href="classby_1_1tweak.html">const</a> <a class="el" href="classby_1_1tweak.html">nchar</a> *<a class="el" href="classby_1_1tweak.html">symbolName</a>)</td></tr>
 <tr class="memdesc:a6e1284a605428cf15c4f41fd69fc26a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handles a parse error, reporting the message and the symbol where the error occurred.  <br /></td></tr>
 <tr class="separator:a6e1284a605428cf15c4f41fd69fc26a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -273,6 +288,31 @@ Similar structure to byeol parser</h1>
 Indentation rule</h1>
 <p>Like the byeol language, stela applies the offside rule, making it very sensitive to indentation. Unlike typical languages, it must count whitespace after newlines. Once indentation is confirmed and determines which scope the code line belongs to, whitespace should be ignored afterward. </p>
 </div><h2 class="groupheader">멤버 함수 문서화</h2>
+<a id="ad12fefc1b72951bb67cd72a6efa3f8fc" name="ad12fefc1b72951bb67cd72a6efa3f8fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad12fefc1b72951bb67cd72a6efa3f8fc">&#9670;&#160;</a></span>onComment()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void by::stelaParser::onComment </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classby_1_1tweak.html">const</a> <a class="el" href="classby_1_1tweak.html">nchar</a> *</td>          <td class="paramname"><span class="paramname"><em>text</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Collects a piece of comment text the scanner would otherwise drop. </p>
+<dl class="params"><dt>매개변수</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">text</td><td>The matched text, <code>#</code> and <code>##</code> markers included. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ae86562b13cfeec03f8bf61ccc0226154" name="ae86562b13cfeec03f8bf61ccc0226154"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae86562b13cfeec03f8bf61ccc0226154">&#9670;&#160;</a></span>onDedent()</h2>
 
@@ -292,7 +332,7 @@ Indentation rule</h1>
       </table>
 </div><div class="memdoc">
 
-<p>Handles a decrease in indentation. </p>
+<p>Handles a decrease in indentation. this handler makes <code>DEDENT</code> token and don't manipulate actual indentation level.<code>_indents</code>. that level will be reduced when the parser mets <code>DEDENT</code> token </p>
 <dl class="params"><dt>매개변수</dt><dd>
   <table class="params">
     <tr><td class="paramname">col</td><td>The column count of the new indentation level. </td></tr>

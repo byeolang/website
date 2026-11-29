@@ -87,9 +87,10 @@ var searchData=
   ['issub_84',['isSub',['../classby_1_1type.html#a7511efc747aeb12a6b3fc2e2971eb31f',1,'by::type']]],
   ['issues_85',['Dynamic Verification and Dependency Issues',['../classby_1_1autopod.html#dynamic_verification_dependencies',1,'']]],
   ['issuper_86',['isSuper',['../classby_1_1type.html#ab88ce436da22fc488bf6865cdd1b9ad3',1,'by::type']]],
-  ['iter_87',['iter',['../classiter.html',1,'']]],
-  ['iterable_88',['iterable',['../classiterable.html',1,'']]],
-  ['iterate_89',['iterate',['../classby_1_1tbicontainable.html#a6c2558af37779c577ae9488ace8019e4',1,'by::tbicontainable']]],
-  ['iteration_90',['iteration',['../classiteration.html',1,'']]],
-  ['iterator_91',['iterator',['../classby_1_1smultimap_1_1iterator.html',1,'by::smultimap']]]
+  ['it_20wraps_87',['Choosing what it wraps',['../classby_1_1smap.html#wrapped',1,'']]],
+  ['iter_88',['iter',['../classiter.html',1,'']]],
+  ['iterable_89',['iterable',['../classiterable.html',1,'']]],
+  ['iterate_90',['iterate',['../classby_1_1tbicontainable.html#a6c2558af37779c577ae9488ace8019e4',1,'by::tbicontainable']]],
+  ['iteration_91',['iteration',['../classiteration.html',1,'']]],
+  ['iterator_92',['iterator',['../classby_1_1smap_1_1iterator.html',1,'by::smap']]]
 ];

@@ -1,5 +1,8 @@
 var searchData=
 [
-  ['적용_0',['적용',['../ad-convention-rules.html#autotoc_md149',1,'네임스페이스 들여쓰기: 들여쓰기 적용'],['../ad-convention-rules.html#autotoc_md119',1,'코딩 스타일은 clang-format으로 자동 적용']]],
-  ['적층_20관리_1',['frames 클래스 - Frame 적층 관리',['../ak-architecture-core.html#autotoc_md431',1,'']]]
+  ['저장소간_20릴리스_0',['저장소간 릴리스',['../ac-build-structure.html#ac-build-structure-release',1,'']]],
+  ['저장소를_20합치는_20방법_1',['저장소를 합치는 방법',['../ae-architecture-overview.html#autotoc_md185',1,'']]],
+  ['저장소_2',['scope 클래스 - Symbol 저장소',['../ak-architecture-core.html#autotoc_md422',1,'']]],
+  ['저장소_20간_20의존_20관계_3',['저장소 간 의존 관계',['../ae-architecture-overview.html#autotoc_md184',1,'']]],
+  ['저장소_20구조_4',['저장소 구조',['../ae-architecture-overview.html#autotoc_md182',1,'']]]
 ];

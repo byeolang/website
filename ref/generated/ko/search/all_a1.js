@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['진입점_0',['진입점',['../ak-architecture-core.html#autotoc_md406',1,'getGenericExpr 클래스 - Generic 타입 참조의 진입점'],['../ak-architecture-core.html#autotoc_md464',1,'parser 클래스 - 파싱의 진입점'],['../aj-architecture-stela.html#autotoc_md302',1,'stelaParser 클래스 - 파싱 진입점'],['../ak-architecture-core.html#autotoc_md414',1,'tbridger 클래스 - Bridge 컴포넌트의 진입점']]]
+  ['직관적인_20단어_20선호_0',['간단하고 직관적인 단어 선호',['../ad-convention-rules.html#autotoc_md139',1,'']]],
+  ['직렬화_1',['Visitor와 직렬화',['../aj-architecture-stela.html#autotoc_md310',1,'']]]
 ];

@@ -9,6 +9,8 @@ var dir_626194d12bb7a2441138c862246ab26b =
     [ "errorable.hpp", "errorable_8hpp.html", null ],
     [ "line.hpp", "line_8hpp.html", null ],
     [ "platformAPI.hpp", "platform_a_p_i_8hpp.html", "platform_a_p_i_8hpp" ],
+    [ "smap.hpp", "smap_8hpp.html", "smap_8hpp" ],
+    [ "smap.inl", "smap_8inl_source.html", null ],
     [ "tmay.hpp", "tmay_8hpp.html", "tmay_8hpp" ],
     [ "tmay.inl", "tmay_8inl_source.html", null ],
     [ "tmedium.hpp", "tmedium_8hpp.html", null ],

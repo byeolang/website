@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['마무리하며_0',['개요를 마무리하며',['../ak-architecture-core.html#autotoc_md320',1,'']]],
-  ['마무리_20하며_1',['core 모듈을 마무리 하며',['../ak-architecture-core.html#autotoc_md496',1,'']]]
+  ['릴리스_0',['저장소간 릴리스',['../ac-build-structure.html#ac-build-structure-release',1,'']]]
 ];

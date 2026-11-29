@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['왼쪽_20정렬_0',['포인터/참조 정렬: 왼쪽 정렬',['../ad-convention-rules.html#autotoc_md147',1,'']]]
+  ['외부_20라이브러리_0',['external/ - 외부 라이브러리',['../ac-build-structure.html#autotoc_md62',1,'']]]
 ];

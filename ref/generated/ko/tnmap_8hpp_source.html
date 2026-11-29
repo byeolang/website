@@ -128,7 +128,7 @@ $(function(){initNavTree('tnmap_8hpp_source.html',''); initResizable(); });
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &quot;<a class="code" href="tnbicontainer_8hpp.html">core/builtin/container/native/tnbicontainer.hpp</a>&quot;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;initializer_list&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;utility&gt;</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &quot;core/builtin/container/native/smultimap.inl&quot;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &quot;indep/helper/smap.inl&quot;</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">namespace </span>by {</div>
 <div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
@@ -139,7 +139,7 @@ $(function(){initNavTree('tnmap_8hpp_source.html',''); initResizable(); });
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keyword">public</span>:</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>        <span class="keyword">typedef</span> <a class="code hl_class" href="classby_1_1tweak.html">tstr&lt;V, TACTIC&gt;</a> <a class="code hl_class" href="classby_1_1tweak.html">wrap</a>;</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>        <span class="keyword">typedef</span> <a class="code hl_class" href="classby_1_1tweak.html">smultimap&lt;K, wrap&gt;</a> <a class="code hl_class" href="classby_1_1smultimap.html">cmap</a>;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>        <span class="keyword">typedef</span> <a class="code hl_class" href="classby_1_1tweak.html">smultimap&lt;K, wrap&gt;</a> <a class="code hl_class" href="classby_1_1tweak.html">cmap</a>;</div>
 <div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>        <span class="keyword">typedef</span> <span class="keyword">typename</span> cmap::iterator citer;</div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>        <span class="keyword">typedef</span> std::pair&lt;K, V&gt; cpair;</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>        <span class="keyword">typedef</span> <span class="keyword">typename</span> super::iter <a class="code hl_class" href="classiter.html">iter</a>;</div>
@@ -185,13 +185,12 @@ $(function(){initNavTree('tnmap_8hpp_source.html',''); initResizable(); });
 <div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>        <a class="code hl_class" href="classnmap_iteration.html">nmapIteration</a>* _getIterationFrom(<span class="keyword">const</span> <a class="code hl_class" href="classiter.html">iter</a>&amp; it);</div>
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        <a class="code hl_class" href="classby_1_1smultimap.html">cmap</a> _map;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        <a class="code hl_class" href="classby_1_1tweak.html">cmap</a> _map;</div>
 <div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    };</div>
 </div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>} <span class="comment">// namespace by</span></div>
 <div class="ttc" id="aclassby_1_1clonable_html"><div class="ttname"><a href="classby_1_1clonable.html">by::clonable</a></div><div class="ttdoc">Interface for objects that can be cloned</div><div class="ttdef"><b>Definition</b> clonable.hpp:13</div></div>
 <div class="ttc" id="aclassby_1_1end_html"><div class="ttname"><a href="classby_1_1end.html">by::end</a></div><div class="ttdoc">Deferred execution utility similar to defer keyword in other languages</div><div class="ttdef"><b>Definition</b> end.hpp:36</div></div>
-<div class="ttc" id="aclassby_1_1smultimap_html"><div class="ttname"><a href="classby_1_1smultimap.html">by::smultimap&lt; K, wrap &gt;</a></div></div>
 <div class="ttc" id="aclassby_1_1tnarr_html"><div class="ttname"><a href="classby_1_1tnarr.html">by::tnarr&lt; node &gt;</a></div></div>
 <div class="ttc" id="aclassby_1_1tnbicontainer_html"><div class="ttname"><a href="classby_1_1tnbicontainer.html">by::tnbicontainer</a></div><div class="ttdef"><b>Definition</b> tnbicontainer.hpp:8</div></div>
 <div class="ttc" id="aclassby_1_1tnmap_html"><div class="ttname"><a href="classby_1_1tnmap.html">by::tnmap</a></div><div class="ttdef"><b>Definition</b> tnmap.hpp:11</div></div>

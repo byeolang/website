@@ -1,8 +1,6 @@
 var dir_ad65e3f13a394a2acb10cc6a8c30f4d5 =
 [
     [ "nseq.hpp", "nseq_8hpp.html", null ],
-    [ "smultimap.hpp", "smultimap_8hpp.html", "smultimap_8hpp" ],
-    [ "smultimap.inl", "smultimap_8inl_source.html", null ],
     [ "tnarr.hpp", "tnarr_8hpp.html", "tnarr_8hpp" ],
     [ "tnarr.inl", "tnarr_8inl_source.html", null ],
     [ "tnbicontainer.hpp", "tnbicontainer_8hpp.html", "tnbicontainer_8hpp" ],

@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['이름과_20배포_20이름_0',['빌드 이름과 배포 이름',['../ac-build-structure.html#autotoc_md86',1,'']]],
-  ['이름_1',['이름',['../an-testing-guide.html#autotoc_md545',1,'명확한 테스트 이름'],['../ac-build-structure.html#autotoc_md86',1,'빌드 이름과 배포 이름']]],
-  ['이유_2',['stela가 인프라를 함께 담고 있는 이유',['../ae-architecture-overview.html#autotoc_md183',1,'']]]
+  ['의존_20관계_0',['저장소 간 의존 관계',['../ae-architecture-overview.html#autotoc_md184',1,'']]],
+  ['의한_20패턴매칭_1',['정규식에 의한 패턴매칭',['../al-architecture-frontend.html#autotoc_md503',1,'']]]
 ];

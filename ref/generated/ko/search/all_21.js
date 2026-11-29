@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['걸린_20위치_0',['pin이 걸린 위치',['../ac-build-structure.html#autotoc_md91',1,'']]]
+  ['객체의_20기반_0',['baseObj 클래스 - 객체의 기반',['../ak-architecture-core.html#autotoc_md345',1,'']]],
+  ['객체_1',['객체',['../ak-architecture-core.html#autotoc_md350',1,'obj 클래스 - script 객체'],['../ak-architecture-core.html#autotoc_md418',1,'tmock 클래스 - Proxy와 Dummy 객체'],['../ak-architecture-core.html#autotoc_md367',1,'tmock 클래스 - Proxy 객체']]],
+  ['객체_20모델_2',['객체 모델',['../ak-architecture-core.html#autotoc_md343',1,'']]]
 ];

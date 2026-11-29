@@ -1,7 +1,4 @@
 var searchData=
 [
-  ['참고_20사항_0',['참고 사항',['../ac-build-structure.html#autotoc_md112',1,'']]],
-  ['참조의_20진입점_1',['getGenericExpr 클래스 - Generic 타입 참조의 진입점',['../ak-architecture-core.html#autotoc_md406',1,'']]],
-  ['참조_2',['ref로 다른 코드 참조',['../ad-convention-rules.html#autotoc_md174',1,'']]],
-  ['참조_20정렬_3a_20왼쪽_20정렬_3',['포인터/참조 정렬: 왼쪽 정렬',['../ad-convention-rules.html#autotoc_md147',1,'']]]
+  ['짧은_20함수_20블록_3a_20한_20줄_20허용_0',['짧은 함수/블록: 한 줄 허용',['../ad-convention-rules.html#autotoc_md150',1,'']]]
 ];

@@ -3,6 +3,12 @@ var group__stela =
     [ "by::arrStela", "classby_1_1arr_stela.html", null ],
     [ "by::boolStela", "classby_1_1bool_stela.html", null ],
     [ "by::defStela", "classby_1_1def_stela.html", null ],
+    [ "by::emptyStela", "classby_1_1empty_stela.html", [
+      [ "asBool", "classby_1_1empty_stela.html#a6fca04808eb6dc84b91110b99d0f700d", null ],
+      [ "asChar", "classby_1_1empty_stela.html#a105946bc321969e874d9146fee1731c6", null ],
+      [ "asInt", "classby_1_1empty_stela.html#a939396d900d2fcfa3747ec9c2cdd2949", null ],
+      [ "asStr", "classby_1_1empty_stela.html#a80b835d780f48202a2ef8ed3d82ce17c", null ]
+    ] ],
     [ "by::nulStela", "classby_1_1nul_stela.html", [
       [ "asBool", "classby_1_1nul_stela.html#aa662a693dd496ab136946241cb84c83d", null ],
       [ "asChar", "classby_1_1nul_stela.html#a6724f91d87907e34d5f99e4f2e0f73d0", null ],
@@ -13,7 +19,6 @@ var group__stela =
     [ "by::numStela", "classby_1_1num_stela.html", null ],
     [ "by::point", "structby_1_1point.html", null ],
     [ "by::area", "structby_1_1area.html", null ],
-    [ "by::rootStela", "classby_1_1root_stela.html", null ],
     [ "by::strStela", "classby_1_1str_stela.html", null ],
     [ "by::valStela", "classby_1_1val_stela.html", [
       [ "asBool", "classby_1_1val_stela.html#aa4487667d04a78efb8c54e1daa26603c", null ],
@@ -34,6 +39,7 @@ var group__stela =
       [ "onScan", "classby_1_1stela_indent_scan.html#a6e8ee4063b0d6cbca11a9db57d98e6f5", null ]
     ] ],
     [ "by::stelaParser", "classby_1_1stela_parser.html", [
+      [ "onComment", "classby_1_1stela_parser.html#ad12fefc1b72951bb67cd72a6efa3f8fc", null ],
       [ "onDedent", "classby_1_1stela_parser.html#ae86562b13cfeec03f8bf61ccc0226154", null ],
       [ "onIgnoreIndent", "classby_1_1stela_parser.html#aa8126f9843f87ccbc37510c074a0ce28", null ],
       [ "onIndent", "classby_1_1stela_parser.html#a2eeb608b2f3a2679d7483803eaedc7b3", null ],
@@ -61,6 +67,10 @@ var group__stela =
       [ "countUp", "classby_1_1stela_smart_dedent.html#a7bc29e06927de235262827df9d1211ec", null ],
       [ "dedent", "classby_1_1stela_smart_dedent.html#af2fcb5f9d2c15b3640c191ff09cb98f7", null ],
       [ "useLater", "classby_1_1stela_smart_dedent.html#a8f35e4fbf2c848211db264ee5e2b6169", null ]
+    ] ],
+    [ "by::stelaState", "classby_1_1stela_state.html", [
+      [ "state", "classby_1_1stela_state_1_1state.html", null ],
+      [ "onLeave", "classby_1_1stela_state.html#a4398a131c9933e9b75b83a13d1d051d1", null ]
     ] ],
     [ "by::stelaTokenDispatcher", "classby_1_1stela_token_dispatcher.html", [
       [ "pop", "classby_1_1stela_token_dispatcher.html#a266771f883f1910866277b233f10dd21", null ]

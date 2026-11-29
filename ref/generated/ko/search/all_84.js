@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['원본_0',['origin 클래스 - 타입의 원본',['../ak-architecture-core.html#autotoc_md353',1,'']]]
+  ['요약하면_0',['Byeol 언어의 핵심 철학을 요약하면',['../ad-convention-rules.html#autotoc_md117',1,'']]]
 ];

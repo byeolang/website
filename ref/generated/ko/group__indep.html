@@ -117,7 +117,8 @@ $(function(){initNavTree('group__indep.html',''); initResizable(); });
   <div class="summary">
 <a href="#namespaces">네임스페이스</a> &#124;
 <a href="#nested-classes">클래스</a> &#124;
-<a href="#define-members">매크로</a>  </div>
+<a href="#define-members">매크로</a> &#124;
+<a href="#typedef-members">타입정의</a>  </div>
   <div class="headertitle"><div class="title">Indep</div></div>
 </div><!--header-->
 <div class="contents">
@@ -175,6 +176,9 @@ $(function(){initNavTree('group__indep.html',''); initResizable(); });
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classby_1_1line.html">by::line</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manages hierarchical depth visualization for logging and tracing.  <a href="classby_1_1line.html#details">더 자세히 ...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classby_1_1smap.html">by::smap&lt; K, V, MAP &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Map that iterates in insertion order  <a href="classby_1_1smap.html#details">더 자세히 ...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classby_1_1tmay.html">by::tmay&lt; T &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional value wrapper for error indication without exceptions  <a href="classby_1_1tmay.html#details">더 자세히 ...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -219,6 +223,14 @@ $(function(){initNavTree('group__indep.html',''); initResizable(); });
 <tr class="memitem:ga60ab439db30f8eaf801c4061d1efb11d" id="r_ga60ab439db30f8eaf801c4061d1efb11d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga60ab439db30f8eaf801c4061d1efb11d">__WHEN_OBJECT__</a>&#160;&#160;&#160;__indep_when__</td></tr>
 <tr class="memdesc:ga60ab439db30f8eaf801c4061d1efb11d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Early-return pattern macro for exception handling  <br /></td></tr>
 <tr class="separator:ga60ab439db30f8eaf801c4061d1efb11d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+타입정의</h2></td></tr>
+<tr class="memitem:ga66bd778e7f472c158bc0d45cb3dd85f4" id="r_ga66bd778e7f472c158bc0d45cb3dd85f4"><td class="memTemplParams" colspan="2"><a id="ga66bd778e7f472c158bc0d45cb3dd85f4" name="ga66bd778e7f472c158bc0d45cb3dd85f4"></a>
+template&lt;<a class="el" href="classby_1_1tweak.html">typename</a> <a class="el" href="classby_1_1tweak.html">K</a> , <a class="el" href="classby_1_1tweak.html">typename</a> <a class="el" href="classby_1_1tweak.html">V</a> &gt; </td></tr>
+<tr class="memitem:ga66bd778e7f472c158bc0d45cb3dd85f4"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classby_1_1tweak.html">using</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><b>by::smultimap</b> = <a class="el" href="classby_1_1smap.html">smap</a>&lt;<a class="el" href="classby_1_1tweak.html">K</a>, <a class="el" href="classby_1_1tweak.html">V</a>, std::unordered_multimap&gt;</td></tr>
+<tr class="memdesc:ga66bd778e7f472c158bc0d45cb3dd85f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">smap over <code>std::unordered_multimap</code>, the shape byeol's closure capture uses. <br /></td></tr>
+<tr class="separator:ga66bd778e7f472c158bc0d45cb3dd85f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">상세한 설명</h2>
 <p>Platform Dependent Layer Platform-dependent code layer that contains all platform-specific implementations. This layer handles all platform-specific code and enables the rest of the system to operate platform-independently. Conditional compilation (<code>#IF</code>, <code>#ELSE</code>, etc.) is only permitted in this module. </p>

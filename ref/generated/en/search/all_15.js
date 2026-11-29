@@ -1,4 +1,31 @@
 var searchData=
 [
-  ['you_20use_20by_5f_20_5fscope_20macro_20in_20if_20block_20statement_0',['careful when you use BY_?_SCOPE macro in &apos;if&apos; block statement',['../clog_2common_2macro_8hpp.html#be',1,'']]]
+  ['warning_2ehpp_0',['warning.hpp',['../warning_8hpp.html',1,'']]],
+  ['watcher_1',['watcher',['../classby_1_1watcher.html',1,'by']]],
+  ['watcher_2ehpp_2',['watcher.hpp',['../watcher_8hpp.html',1,'(Global Namespace)'],['../watcher_2watcher_8hpp.html',1,'(Global Namespace)']]],
+  ['weaktactic_3',['weakTactic',['../classby_1_1weak_tactic.html',1,'by']]],
+  ['weaktactic_2ehpp_4',['weakTactic.hpp',['../weak_tactic_8hpp.html',1,'']]],
+  ['what_20it_20wraps_5',['Choosing what it wraps',['../classby_1_1smap.html#wrapped',1,'']]],
+  ['when_20macros_6',['Verification Using WHEN Macros',['../classby_1_1verifier.html#when_macro_verification',1,'']]],
+  ['when_20you_20use_20by_5f_20_5fscope_20macro_20in_20if_20block_20statement_7',['careful when you use BY_?_SCOPE macro in &apos;if&apos; block statement',['../stela__dep-src_2module_2clog_2common_2macro_8hpp.html#be',1,'']]],
+  ['when_2ehpp_8',['when.hpp',['../build_2__deps_2indep__dep-src_2module_2indep_2macro_2when_8hpp.html',1,'(Global Namespace)'],['../build_2__deps_2stela__dep-src_2module_2clog_2when_8hpp.html',1,'(Global Namespace)'],['../module_2core_2common_2when_8hpp.html',1,'(Global Namespace)']]],
+  ['whether_20a_20path_20is_20there_9',['Checking whether a path is there',['../classby_1_1fsystem.html#existence',1,'']]],
+  ['whileexpr_10',['whileExpr',['../classby_1_1while_expr.html',1,'by']]],
+  ['whileexpr_2ehpp_11',['whileExpr.hpp',['../while_expr_8hpp.html',1,'']]],
+  ['why_20cast_20origin_20returns_20nullptr_12',['Why cast&lt;origin&gt;() Returns nullptr',['../classby_1_1origin.html#why_cast_origin_returns_null',1,'']]],
+  ['why_20not_20use_20shared_5fptr_13',['Why not use shared_ptr?',['../classby_1_1binder.html#why_not_shared_ptr',1,'']]],
+  ['with_20function_20calls_14',['Frames are Created with Function Calls',['../classby_1_1frame.html#frame_creation_with_function_call',1,'']]],
+  ['with_20pool_15',['Coordination with pool',['../classby_1_1chunks.html#pool_coordination',1,'']]],
+  ['with_20starter_16',['Usage with starter',['../classby_1_1interpreter.html#usage_with_starter',1,'']]],
+  ['with_20thread_17',['Relationship with thread',['../classby_1_1frames.html#relationship_with_thread',1,'']]],
+  ['without_20arguments_18',['Evaluation Without Arguments',['../classby_1_1expr.html#evaluation_without_arguments',1,'']]],
+  ['work_20and_20task_19',['Work and Task',['../classby_1_1tworker.html#work_and_task',1,'']]],
+  ['worker_2ehpp_20',['worker.hpp',['../worker_8hpp.html',1,'']]],
+  ['workeradapter_21',['workerAdapter',['../structby_1_1worker_adapter.html',1,'by']]],
+  ['workeradapter_3c_20void_2c_20t_20_3e_22',['workerAdapter&lt; void, T &gt;',['../structby_1_1worker_adapter_3_01void_00_01_t_01_4.html',1,'by']]],
+  ['wrap_23',['wrap',['../structby_1_1smap_1_1wrap.html',1,'by::smap&lt; K, V, MAP &gt;::wrap'],['../classby_1_1tnchain.html#a153962bc5df4f3de4f39f991b5e20ef5',1,'by::tnchain::wrap()']]],
+  ['wrap_24',['wrap',['../structby_1_1no_wrap.html#wrap',1,'']]],
+  ['wraps_25',['Choosing what it wraps',['../classby_1_1smap.html#wrapped',1,'']]],
+  ['write_26',['write',['../classby_1_1stela_writer.html#a17d3f204bb0f74664134d5ea53e67cc9',1,'by::stelaWriter']]],
+  ['writefile_27',['writeFile',['../classby_1_1stela_writer.html#a672aed820f4d3198cae5138212e50cc5',1,'by::stelaWriter']]]
 ];
