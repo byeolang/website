@@ -1909,6 +1909,8 @@ export class Scener {
     history.scrollRestoration = "manual";
     ScrollTrigger.clearScrollMemory();
     gsap.registerPlugin(ScrollTrigger);
+    // the mobile address bar resizes the window while scrolling; do not refresh on it.
+    ScrollTrigger.config({ ignoreMobileResize: true });
     this._setupHeroJourneyActions();
     this._installBootInteractionGuard();
 
