@@ -454,3 +454,64 @@ html.dark-mode .checkbox .checkbox__checkmark:after {
   font-size: 16px;
   transition: color 0.25s ease;
 }
+/* version info: the (i) next to "powered by byeol" and its popup. */
+button#bt-version-info {
+    font-size: 0.65em;
+    vertical-align: super;
+    line-height: 1;
+    margin-left: 2px;
+    padding: 0 2px;
+    border: none;
+    background: none;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+}
+button#bt-version-info:hover,
+button#bt-version-info:focus-visible {
+    opacity: 1;
+}
+
+div#version-popup {
+    position: fixed;
+    z-index: 1001;
+    max-width: calc(100dvw - 30px);
+    padding-bottom: 10px;
+    background-color: var(--byeol-night2);
+    border: 2px solid #333;
+    border-radius: 16px;
+    box-shadow: 5px 11px 14px 9px rgba(0, 0, 0, 0.3);
+    opacity: 0.9;
+}
+div#version-popup[hidden] {
+    display: none;
+}
+div#version-popup-titlebar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 5px 0 20px;
+}
+div#version-popup b {
+    color: #fff;
+    font-size: smaller;
+}
+input#bt-version-close {
+    width: 30px;
+    height: 30px;
+    background-color: var(--byeol-moon);
+    border-radius: 15px;
+    border: none;
+    cursor: pointer;
+}
+input#bt-version-close:hover {
+    background-color: var(--byeol-white2);
+}
+pre#version-popup-text {
+    margin: 5px 20px 0 20px;
+    padding: 0;
+    background: none;
+    color: var(--byeol-white2);
+    font-size: 0.7em;
+    white-space: pre-wrap;
+}

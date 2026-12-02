@@ -16,6 +16,9 @@ export default {
   // play:
   "power": "power",
   "verbose": "verbose",
+  "version info": "version info",
+  "version loading": "checking the version...",
+  "version failed": "could not run byeol to read its version.",
   "my codes": "my codes",
   "hello world": "hello world",
   "mike's clones": "mike's clones",

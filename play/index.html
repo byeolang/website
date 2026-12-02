@@ -6,6 +6,7 @@ permalink: play/
 
 <link rel="stylesheet" type="text/css" href="index.css" />
 <script type="module" src='../assets/js/editor.mjs'></script>
+<script type="module" src='../assets/js/version-info.mjs'></script>
 <script type="module" src="../assets/js/doxygen-awesome-darkmode-toggle.mjs"></script>
 <script src="https://code.jquery.com/jquery-4.0.0.slim.min.js" integrity="sha256-8DGpv13HIm+5iDNWw1XqxgFB4mj+yOKFNb+tHBZOowc=" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.0/TweenMax.min.js"></script>
@@ -18,6 +19,7 @@ permalink: play/
     <div id="top-pane-left" class="top-pane-sub">
       <div class="bin_ver">powered by</div>
       <a id="version" class="bin_ver" href="https://github.com/byeolang/byeol/releases/latest">byeol</a>
+      <button type="button" id="bt-version-info" aria-haspopup="dialog">ⓘ</button>
       <select id='dd-srcs'>
           <option value='your-codes' data-lang="my codes"></option>
           <option value='hello-world' data-lang="hello world"></option>
@@ -58,4 +60,11 @@ permalink: play/
       {% endraw %}
     </div>
   </div>
+</div>
+<div id="version-popup" role="dialog" aria-labelledby="version-popup-title" hidden>
+  <div id="version-popup-titlebar">
+    <b id="version-popup-title" data-lang="version info"></b>
+    <input type='button' id='bt-version-close' value='×' />
+  </div>
+  <pre id="version-popup-text"></pre>
 </div>

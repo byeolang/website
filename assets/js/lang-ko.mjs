@@ -16,6 +16,9 @@ export default {
   // play:
   "power": "전원",
   "verbose": "상세한 로깅",
+  "version info": "버전 정보",
+  "version loading": "버전을 확인하는 중...",
+  "version failed": "byeol을 실행해 버전을 읽지 못했습니다.",
   "my codes": "내 코드",
   "hello world": "헬로 월드",
   "mike's clones": "복제 인간 마이크",
