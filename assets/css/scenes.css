@@ -3060,18 +3060,6 @@ html.dark-mode .scene3-shell {
   box-shadow: 0 20px 42px rgba(0, 0, 0, 0.26);
 }
 
-#scene3-copy .scene3-copy__card--code {
-  background:
-    linear-gradient(180deg, rgba(87, 168, 255, 0.12) 0%, rgba(87, 168, 255, 0.04) 100%),
-    var(--scene3-panel);
-}
-
-#scene3-copy .scene3-copy__card--error {
-  background:
-    linear-gradient(180deg, rgba(255, 161, 122, 0.14) 0%, rgba(255, 161, 122, 0.04) 100%),
-    var(--scene3-panel);
-}
-
 #scene3-copy .scene3-copy__card-top {
   margin-bottom: 12px;
   display: flex;
@@ -3110,83 +3098,6 @@ html.dark-mode .scene3-shell {
   border-radius: 999px;
   background: var(--scene3-danger-strong);
   box-shadow: 0 0 18px rgba(255, 143, 104, 0.42);
-}
-
-#scene3-copy .scene3-copy__code-block {
-  margin: 0;
-  font-family: Galmuri9, Monaco, Consolas, "Lucida Console", monospace;
-  font-size: clamp(12px, 0.96vw, 14px);
-  line-height: 1.66;
-  white-space: pre-wrap;
-  word-break: keep-all;
-  color: rgba(246, 250, 255, 0.96);
-}
-
-#scene3-copy .scene1-copy__code-line {
-  display: block;
-}
-
-#scene3-copy .scene1-copy__code-token--keyword {
-  color: var(--scene1-copy-token-keyword, #4189A6);
-  font-weight: 700;
-}
-
-#scene3-copy .scene1-copy__code-token--comment {
-  color: var(--scene1-copy-token-comment, #CCCCCC);
-  font-style: italic;
-}
-
-#scene3-copy .scene1-copy__code-token--number {
-  color: var(--scene1-copy-token-number, #E9EBF2);
-}
-
-#scene3-copy .scene1-copy__code-token--string {
-  color: var(--scene1-copy-token-string, #CA5FA4);
-}
-
-#scene3-copy .scene1-copy__code-token--delimiter {
-  color: var(--scene1-copy-token-delimiter, #CCCCCC);
-}
-
-#scene3-copy .scene1-copy__code-token--operator {
-  color: var(--scene1-copy-token-operator, #CCCCCC);
-}
-
-#scene3-copy .scene1-copy__code-token--identifier {
-  color: var(--scene1-copy-token-identifier, #E0B88D);
-}
-
-#scene3-copy .scene1-copy__code-token--type {
-  color: var(--scene1-copy-token-type, #6AB04B);
-  font-weight: 700;
-}
-
-#scene3-copy .scene3-copy__error-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 10px;
-}
-
-#scene3-copy .scene3-copy__error-list li {
-  position: relative;
-  padding: 0 0 0 18px;
-  color: rgba(255, 226, 206, 0.92);
-  font-size: clamp(13px, 1vw, 16px);
-  line-height: 1.42;
-}
-
-#scene3-copy .scene3-copy__error-list li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.44em;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--scene3-danger-strong);
-  box-shadow: 0 0 16px rgba(255, 143, 104, 0.36);
 }
 
 html #scene3-copy .scene3-copy__title {
@@ -3321,14 +3232,6 @@ html.dark-mode #scene3-copy .scene3-copy__title {
     border-radius: 18px;
   }
 
-  #scene3-copy .scene3-copy__card--code {
-    display: none;
-  }
-
-  #scene3-copy .scene3-copy__error-list li {
-    font-size: clamp(12px, 3vw, 14px);
-  }
-
   #AsteroidBelt .scene3-shell__rocket {
     left: clamp(-10px, 1vw, 8px);
     bottom: clamp(10px, 10vh, 44px);
@@ -3394,15 +3297,6 @@ html[lang="en"] #scene4-copy .scene4-copy__title {
   #scene3-copy,
   #scene4-copy {
     --home-phone-top: 64px;
-  }
-
-  /* Korean wraps between words, not inside them. */
-  html[lang="ko"] #scene1-copy,
-  html[lang="ko"] #scene2-copy,
-  html[lang="ko"] #scene3-copy,
-  html[lang="ko"] #scene4-copy {
-    word-break: keep-all;
-    overflow-wrap: break-word;
   }
 
   /* scene1: a launch vehicle big enough to see on a phone. */
@@ -3488,12 +3382,8 @@ html[lang="en"] #scene4-copy .scene4-copy__title {
   }
 }
 
-/* scene3: show the example code on phones too, with tighter spacing. */
+/* scene3: tighter spacing on phones. */
 @media (max-width: 499px) {
-  #scene3-copy .scene3-copy__card--code {
-    display: block;
-  }
-
   #scene3-copy .scene3-copy__content,
   #scene3-copy .scene3-copy__cards {
     gap: 10px;
@@ -3565,4 +3455,112 @@ html.dark-mode #scene1-copy .scene1-copy__code-card {
   --scene1-copy-token-comment: #cccccc;
   --scene1-copy-token-delimiter: #cccccc;
   --scene1-copy-token-operator: #cccccc;
+}
+
+/* scene3: one editor window, with the error attached to the line it is about. */
+#scene3-copy .scene3-copy__card--editor {
+  background:
+    linear-gradient(180deg, rgba(87, 168, 255, 0.1) 0%, rgba(87, 168, 255, 0.03) 100%),
+    var(--scene3-panel);
+}
+
+#scene3-copy .scene3-editor__file {
+  text-transform: none;
+}
+
+#scene3-copy .scene3-editor__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffb59a;
+  font-size: 13px;
+}
+
+#scene3-copy .scene3-editor {
+  font-family: Galmuri9, Monaco, Consolas, "Lucida Console", monospace;
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.7;
+  color: rgba(246, 250, 255, 0.96);
+}
+
+#scene3-copy .scene3-editor__line {
+  display: flex;
+  gap: 12px;
+  white-space: pre-wrap;
+}
+
+#scene3-copy .scene3-editor__line code {
+  font: inherit;
+  padding: 0;
+  background: none;
+}
+
+#scene3-copy .scene3-editor__line--bad {
+  background: rgba(255, 143, 104, 0.12);
+  border-radius: 6px;
+}
+
+#scene3-copy .scene3-editor__number {
+  min-width: 1.4em;
+  text-align: right;
+  opacity: 0.4;
+}
+
+#scene3-copy .scene3-editor__type {
+  color: #8fd07a;
+}
+
+#scene3-copy .scene3-editor__call {
+  color: #7cc4e6;
+}
+
+/* the wavy underline grows with --scene3-squiggle. */
+#scene3-copy .scene3-editor__bad {
+  --scene3-squiggle: 100%;
+  position: relative;
+  color: #f29acb;
+}
+
+#scene3-copy .scene3-editor__bad::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: var(--scene3-squiggle);
+  height: 4px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 3 L2 1 L4 3 L6 1 L8 3' fill='none' stroke='%23ff6b4a' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left bottom / 8px 4px;
+}
+
+#scene3-copy .scene3-editor__diagnostic {
+  margin: 4px 0 8px calc(1.4em + 12px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 143, 104, 0.16);
+  color: #ffe2ce;
+  font-size: 0.86em;
+  line-height: 1.45;
+}
+
+#scene3-copy .scene3-editor__diagnostic::before {
+  content: "↑";
+  margin-right: 8px;
+  color: var(--scene3-danger-strong);
+  font-weight: 700;
+}
+
+#scene3-copy .scene3-editor__status {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffb59a;
+  font-size: clamp(13px, 1.05vw, 16px);
+}
+
+/* Korean wraps between words, not inside them. */
+html[lang="ko"] #scene1-copy,
+html[lang="ko"] #scene2-copy,
+html[lang="ko"] #scene3-copy,
+html[lang="ko"] #scene4-copy {
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }

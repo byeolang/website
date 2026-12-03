@@ -308,23 +308,17 @@
                 </p>
 
                 <div class="scene3-copy__cards">
-                  <section class="scene3-copy__card scene3-copy__card--code">
+                  <section class="scene3-copy__card scene3-copy__card--editor">
                     <div class="scene3-copy__card-top">
-                      <div class="scene3-copy__card-label" data-lang="scene3-code-label"></div>
-                      <div class="scene3-copy__card-chip">byeol</div>
+                      <div class="scene3-copy__card-label scene3-editor__file">main.byeol</div>
+                      <div class="scene3-editor__count"><span class="scene3-copy__card-alert" aria-hidden="true"></span><span data-lang="scene3-error-count"></span></div>
                     </div>
-                    <pre class="scene3-copy__code-block" data-lang="scene3-code" data-code-language="byeol"></pre>
-                  </section>
-
-                  <section class="scene3-copy__card scene3-copy__card--error">
-                    <div class="scene3-copy__card-top">
-                      <div class="scene3-copy__card-label" data-lang="scene3-error-label"></div>
-                      <div class="scene3-copy__card-alert" aria-hidden="true"></div>
+                    <div class="scene3-editor">
+                      <div class="scene3-editor__line scene3-editor__line--bad"><span class="scene3-editor__number">1</span><code>hp <span class="scene3-editor__type">int</span> := <span class="scene3-editor__bad">"low"</span></code></div>
+                      <p class="scene3-editor__diagnostic" data-lang="scene3-error-message"></p>
+                      <div class="scene3-editor__line"><span class="scene3-editor__number">2</span><code><span class="scene3-editor__call">print</span>(move(player, hp))</code></div>
                     </div>
-                    <ul class="scene3-copy__error-list">
-                      <li data-lang="scene3-error-line1"></li>
-                      <li data-lang="scene3-error-line2"></li>
-                    </ul>
+                    <p class="scene3-editor__status" data-lang="scene3-error-status"></p>
                   </section>
                 </div>
               </div>

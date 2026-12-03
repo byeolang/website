@@ -195,10 +195,6 @@ function renderScene1CodeBlocks() {
   renderHighlightedCodeBlocks(".scene1-copy__code-block[data-code-language]");
 }
 
-function renderScene3CodeBlocks() {
-  renderHighlightedCodeBlocks(".scene3-copy__code-block[data-code-language]");
-}
-
 function renderScene1RichCopy() {
   if (!document.querySelector("#scene1-copy")) {
     return;
@@ -206,16 +202,6 @@ function renderScene1RichCopy() {
 
   renderScene1Description();
   renderScene1CodeBlocks();
-  applyScene1CopyTheme();
-  installScene1ThemeObserver();
-}
-
-function renderScene3RichCopy() {
-  if (!document.querySelector("#scene3-copy")) {
-    return;
-  }
-
-  renderScene3CodeBlocks();
   applyScene1CopyTheme();
   installScene1ThemeObserver();
 }
@@ -237,5 +223,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   renderScene1RichCopy();
-  renderScene3RichCopy();
 });

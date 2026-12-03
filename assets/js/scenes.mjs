@@ -610,7 +610,8 @@ class AsteroidBelt extends Scene {
     const titleLines = copyEl ? gsap.utils.toArray(copyEl.querySelectorAll(".scene3-copy__title-line")) : [];
     const descLines = copyEl ? gsap.utils.toArray(copyEl.querySelectorAll(".scene3-copy__description-line")) : [];
     const cards = copyEl ? gsap.utils.toArray(copyEl.querySelectorAll(".scene3-copy__card")) : [];
-    const errorItems = copyEl ? gsap.utils.toArray(copyEl.querySelectorAll(".scene3-copy__error-list li")) : [];
+    const badToken = copyEl?.querySelector(".scene3-editor__bad");
+    const errorItems = copyEl ? gsap.utils.toArray(copyEl.querySelectorAll(".scene3-editor__diagnostic, .scene3-editor__status, .scene3-editor__count")) : [];
 
     const backdropEl = sceneEl.querySelector(".scene3-shell__image--backdrop");
     const nebulaEl = sceneEl.querySelector(".scene3-shell__image--nebula");
@@ -1031,10 +1032,16 @@ class AsteroidBelt extends Scene {
       tl.to(cards, { autoAlpha: 0, yPercent: -8, scale: 0.96, duration: 0.16, ease: "power2.in", stagger: 0.04 }, 0.86);
     }
 
+    // code first, then the underline, then what is wrong with it.
+    if (badToken) {
+      gsap.set(badToken, { "--scene3-squiggle": "0%" });
+      tl.to(badToken, { "--scene3-squiggle": "100%", duration: 0.08, ease: "none" }, 0.56);
+    }
+
     if (errorItems.length) {
       gsap.set(errorItems, { autoAlpha: 0, x: 10 });
-      tl.to(errorItems, { autoAlpha: 1, x: 0, duration: 0.18, ease: "power2.out", stagger: 0.04 }, 0.52);
-      tl.to(errorItems, { autoAlpha: 0, x: 8, duration: 0.14, ease: "power2.in", stagger: 0.03 }, 0.86);
+      tl.to(errorItems, { autoAlpha: 1, x: 0, duration: 0.12, ease: "power2.out", stagger: 0.03 }, 0.64);
+      tl.to(errorItems, { autoAlpha: 0, x: 8, duration: 0.1, ease: "power2.in" }, 0.86);
     }
 
     return tl;
