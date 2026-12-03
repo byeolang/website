@@ -559,6 +559,7 @@ class DreamLanding extends Scene {
 
     const atmosphereField = new Scene4AtmosphereField({
       host: fxHostEl,
+      fire: rocketFireEl,
     });
     const engineSparks = new Scene4EngineSparks({
       host: sparkHostEl,

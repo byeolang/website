@@ -16,8 +16,10 @@ const smoothstep = (edge0, edge1, value) => {
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
 export class Scene4AtmosphereField {
-  constructor({ host }) {
+  constructor({ host, fire }) {
     this.host = host;
+    // the rocket's flame image: the glow follows it.
+    this.fire = fire;
     this.width = 0;
     this.height = 0;
     this.progress = 0;
@@ -365,8 +367,33 @@ export class Scene4AtmosphereField {
     const pulse = 1 + Math.sin(this.time * 8) * 0.06;
 
     this.fireGlowMaterial.opacity = 0.58 * amount;
-    this.fireGlow.scale.set(18 * pulse * mix(0.7, 1.18, amount), 11 * pulse * mix(0.6, 1.1, amount), 1);
     this.fireGlow.visible = amount > 0.02;
+    if (!this.fireGlow.visible) return;
+
+    // the rocket's size and landing spot differ per screen, so take both from
+    // the flame instead of fixed scene coordinates.
+    const glowWidth = this._followFire();
+    this.fireGlow.scale.set(
+      glowWidth * pulse * mix(0.7, 1.18, amount),
+      glowWidth * (11 / 18) * pulse * mix(0.6, 1.1, amount),
+      1,
+    );
+  }
+
+  // moves the glow to the nozzle and returns its width in scene units.
+  _followFire() {
+    const host = this.host.getBoundingClientRect();
+    const fire = this.fire?.getBoundingClientRect();
+    if (!fire?.width || !host.height) return 18;
+
+    // the orthographic camera maps the host's height to 100 units, centered.
+    const unit = 100 / host.height;
+    this.fireGlow.position.set(
+      (fire.left + fire.width * 0.5 - host.left - host.width * 0.5) * unit,
+      (host.height * 0.5 - (fire.top + fire.height * 0.12 - host.top)) * unit,
+      0,
+    );
+    return fire.width * 1.45 * unit;
   }
 
   _updateMotes(amount) {

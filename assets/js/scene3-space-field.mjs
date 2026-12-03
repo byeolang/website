@@ -32,6 +32,9 @@ const wrapRange = (value, min, max) => {
   return min + wrapped;
 };
 
+// radians per second.
+const PLANET_SPIN_SPEED = 0.05;
+
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
 const isIPadLike = typeof navigator !== "undefined"
@@ -155,6 +158,7 @@ export class Scene3SpaceField {
     this._disableFallback();
     this.resize();
     this.setProgress(0);
+    this._startPlanetSpin();
   }
 
   _createEarthTexture() {
@@ -247,6 +251,10 @@ export class Scene3SpaceField {
     this.previewPlanetAtmosphereTexture.colorSpace = THREE.SRGBColorSpace;
     this.previewPlanetAtmosphereTexture.wrapS = THREE.RepeatWrapping;
     this.previewPlanetAtmosphereTexture.wrapT = THREE.ClampToEdgeWrapping;
+    // the image has transparent bands of about 12% at the top and bottom, which
+    // showed as empty ellipses at the poles. sample only its opaque middle.
+    this.previewPlanetAtmosphereTexture.repeat.y = 0.75;
+    this.previewPlanetAtmosphereTexture.offset.y = 0.125;
     this.previewPlanetAtmosphereTexture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy?.() || 1);
 
     this.previewPlanetGeometry = new THREE.SphereGeometry(4.1, 64, 64);
@@ -867,9 +875,10 @@ export class Scene3SpaceField {
     const scale = mix(0.68, targetScale, travel);
     this.previewPlanetGroup.scale.setScalar(scale);
     this.previewPlanetGroup.rotation.z = mix(-0.02, 0.03, travel);
-    this.previewPlanetMesh.rotation.y = mix(0.16, 0.92, travel);
+    this._planetTravelYaw = mix(0.16, 0.92, travel);
+    this._cloudTravelYaw = mix(0.24, 1.36, travel);
+    this._applyPlanetSpin();
     this.previewPlanetMesh.rotation.x = mix(0.08, 0.18, travel);
-    this.previewPlanetClouds.rotation.y = mix(0.24, 1.36, travel);
     this.previewPlanetClouds.rotation.x = mix(0.04, 0.12, travel);
     this.previewPlanetRing.rotation.z = mix(0.04, 0.16, travel);
     this.previewPlanetTexture.offset.x = progress * 0.01;
@@ -880,6 +889,39 @@ export class Scene3SpaceField {
     this.previewPlanetCloudMaterial.opacity = mix(0.14, 0.28, travel) * visibility;
     this.previewPlanetAtmosphereMaterial.opacity = 0.88 * visibility;
     this.previewPlanetRingMaterial.opacity = 0.28 * visibility;
+  }
+
+  _applyPlanetSpin() {
+    const spin = this._spin ?? 0;
+    this.previewPlanetMesh.rotation.y = (this._planetTravelYaw ?? 0.16) + spin;
+    this.previewPlanetClouds.rotation.y = (this._cloudTravelYaw ?? 0.24) + spin * 1.35;
+  }
+
+  // slow idle rotation, rendered only while the scene is on screen.
+  _startPlanetSpin() {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let previous = null;
+    const step = (now) => {
+      if (previous !== null) {
+        this._spin = (this._spin ?? 0) + Math.min(now - previous, 100) / 1000 * PLANET_SPIN_SPEED;
+        this._applyPlanetSpin();
+        this.renderer.render(this.scene, this.camera);
+      }
+      previous = now;
+      this._spinFrame = requestAnimationFrame(step);
+    };
+
+    this._spinObserver = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(this._spinFrame);
+      previous = null;
+      if (entry.isIntersecting && this.enabled) {
+        this._spinFrame = requestAnimationFrame(step);
+      }
+    });
+    this._spinObserver.observe(this.host);
   }
 
   _getPlanetSourceState() {
@@ -1239,6 +1281,8 @@ export class Scene3SpaceField {
 
   destroy() {
     this.enabled = false;
+    this._spinObserver?.disconnect();
+    cancelAnimationFrame(this._spinFrame);
 
     this.streaks?.forEach(({ sprite }) => {
       sprite.material?.dispose?.();
