@@ -1293,6 +1293,14 @@ class UprisingRocket extends Scene {
       },
     ];
 
+    // the layers above all drift upward, which left the bottom bare near the end.
+    const floorLayer = sceneEl.querySelector(".scene2-shell__layer--floor");
+    if (floorLayer) {
+      gsap.set(floorLayer, { yPercent: 55, autoAlpha: 0 });
+      this._floorTween = gsap.to(floorLayer, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: "power1.out" });
+      sceneTl.add(this._floorTween, 0.5);
+    }
+
     parallax.forEach(({ element, mid, start, end }) => {
       if (!element || !mid) return;
       const startProps = {};
@@ -1342,7 +1350,49 @@ class UprisingRocket extends Scene {
       sceneTl.to(flowItems, { autoAlpha: 0, scale: 0.92, duration: 0.14, ease: "power1.in", stagger: 0.02 }, 0.86);
     }
 
+    this._endWhenRocketLeaves(sceneEl, sceneTl, copyEl);
+
     return sceneTl;
+  }
+
+  // hands over to the next scene as soon as the rocket has flown off the top.
+  // when that happens depends on the screen, so find it by playing the timeline.
+  _endWhenRocketLeaves(sceneEl, sceneTl, copyEl) {
+    const rocket = sceneEl.querySelector(".scene2-shell__rocket-core");
+    const pinWrap = sceneEl.querySelector(".pin-bg");
+    if (!rocket || !pinWrap) return;
+
+    const originalDuration = sceneTl.duration();
+    let exit = null;
+    for (let time = originalDuration * 0.4; time <= originalDuration; time += 0.01) {
+      sceneTl.time(time);
+      const box = rocket.getBoundingClientRect();
+      // an image that has not loaded has no size yet: keep the full scene then.
+      if (!box.height) break;
+      if (box.bottom <= pinWrap.getBoundingClientRect().top) {
+        exit = time;
+        break;
+      }
+    }
+    sceneTl.progress(0);
+    if (exit === null) return;
+
+    // the copy used to fade at the very end: fade it just before the exit instead.
+    const fade = 0.1;
+    sceneTl.getChildren(false, true, false)
+      .filter((tween) => tween.vars.autoAlpha === 0 && tween.startTime() >= 0.8
+        && copyEl?.contains(tween.targets()[0]))
+      .forEach((tween) => {
+        tween.timeScale(tween.duration() / fade);
+        tween.startTime(exit - fade);
+      });
+
+    if (this._floorTween) {
+      const start = this._floorTween.startTime();
+      this._floorTween.timeScale(Math.max(1, this._floorTween.duration() / Math.max(exit - start, 0.1)));
+    }
+
+    this.endAt(exit, sceneTl, originalDuration);
   }
 }
 

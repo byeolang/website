@@ -6,6 +6,18 @@ export class Scene {
     const scrollSection = document.querySelector('div#scroll-section');
     const scene = document.querySelector(`section#${this.getName()}`);
     scene.style.height = `${Math.round(heightRatio * 100)}vh`;
+    this.heightRatio = heightRatio;
+    // how much of the timeline the scroll covers. see endAt().
+    this.travel = 1;
+  }
+
+  // ends the scene when the timeline reaches `time`, without changing the
+  // scroll speed: the section gets shorter by the part that is cut off.
+  endAt(time, tl, originalDuration = tl.duration()) {
+    const section = document.querySelector(`section#${this.getName()}`);
+    this.travel = Math.min(1, time / tl.duration());
+    const scrolled = Math.min(1, time / originalDuration);
+    section.style.height = `${Math.round(100 + (this.heightRatio * 100 - 100) * scrolled)}vh`;
   }
 
   getName() {
@@ -25,6 +37,7 @@ export class Scene {
     // latter changes as the address bar slides and would shift the pin range.
     const pinDistance = () => Math.max(scene.offsetHeight - pinWrap.offsetHeight + 1, 1);
 
+    const me = this;
     ScrollTrigger.create({
       trigger: scene,
       start: 'top top',
@@ -37,7 +50,7 @@ export class Scene {
       // `scrub` cannot do it here: it only smooths an animation bound to the trigger.
       onUpdate(self) {
         gsap.to(tl, {
-          progress: 1 - self.progress,
+          progress: (1 - self.progress) * me.travel,
           duration: SCROLL_SMOOTHING,
           ease: "power3.out",
           overwrite: true,

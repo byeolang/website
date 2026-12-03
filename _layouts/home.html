@@ -341,6 +341,12 @@
             <div class="scene2-shell__layer scene2-shell__layer--frame" aria-hidden="true">
               {% include scene-image.html name="scene2-cloud-near" class="scene2-shell__image scene2-shell__image--frame" %}
             </div>
+            <!-- rises at the end, after the other cloud layers have left the bottom. -->
+            <div class="scene2-shell__layer scene2-shell__layer--floor" aria-hidden="true">
+              {% include scene-image.html name="scene2-cloud-near" class="scene2-shell__image scene2-shell__image--floor" %}
+              {% include scene-image.html name="scene2-cloud-mid" class="scene2-shell__image scene2-shell__image--floor-band" %}
+              {% include scene-image.html name="scene2-cloud-mid" class="scene2-shell__image scene2-shell__image--floor-band scene2-shell__image--floor-band-low" %}
+            </div>
             <div class="scene2-shell__layer scene2-shell__layer--mist" aria-hidden="true">
               {% include scene-image.html name="scene2-cloud-overlay-mist" class="scene2-shell__image scene2-shell__image--mist" %}
             </div>

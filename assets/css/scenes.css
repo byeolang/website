@@ -3564,3 +3564,49 @@ html[lang="ko"] #scene4-copy {
   word-break: keep-all;
   overflow-wrap: break-word;
 }
+
+/* scene2: cloud floor for the end of the scene (see scenes.mjs). */
+#UprisingRocket .scene2-shell__layer--floor {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+#UprisingRocket .scene2-shell__image--floor {
+  position: absolute;
+  top: auto;
+  left: 50%;
+  bottom: -8vh;
+  width: max(125vw, 100vh);
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+/* the near cloud is hollow in the middle, so tall screens add bands across the
+   bottom. the band sits at 35%-57% of its image's height. */
+#UprisingRocket .scene2-shell__image--floor-band {
+  display: none;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #UprisingRocket .scene2-shell__image--floor-band {
+    display: block;
+    position: absolute;
+    top: auto;
+    left: -30vw;
+    bottom: calc(14vh - 63vw);
+    width: 220vw;
+    max-width: none;
+    height: auto;
+  }
+
+  #UprisingRocket .scene2-shell__image--floor-band-low {
+    left: -95vw;
+    bottom: calc(-2vh - 69vw);
+    width: 240vw;
+  }
+}
