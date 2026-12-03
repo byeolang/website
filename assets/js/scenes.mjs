@@ -5,6 +5,7 @@ import { Scene3SpaceField } from "./scene3-space-field.mjs"
 import { Scene4AtmosphereField } from "./scene4-atmosphere-field.mjs"
 import { Scene4EngineSparks } from "./scene4-engine-sparks.mjs"
 import { i18n } from "./lang-toggle.mjs"
+import { startAmbientFx } from "./ambient-fx.mjs"
 
 const JOURNEY_SEEN_STORAGE_KEY = "byeol-home-journey-seen";
 
@@ -1974,6 +1975,7 @@ export class Scener {
 
     for(const s of this.scenes)
       s.init()
+    startAmbientFx();
 
     requestAnimationFrame(() => {
       ScrollTrigger.refresh();

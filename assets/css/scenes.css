@@ -3610,3 +3610,50 @@ html[lang="ko"] #scene4-copy {
     width: 240vw;
   }
 }
+
+/* ambient stars, meteors and wind (assets/js/ambient-fx.mjs). */
+.ambient-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* soft seams: a haze over each boundary so one scene melts into the next
+   instead of meeting at a hard edge. */
+#TakeOff::before,
+#UprisingRocket::before,
+#AsteroidBelt::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -28vh;
+  height: 56vh;
+  z-index: 5;
+  pointer-events: none;
+  /* opaque only on the boundary line, with a long soft falloff on both sides. */
+  background: linear-gradient(180deg,
+    rgb(var(--seam) / 0%) 0%,
+    rgb(var(--seam) / 10%) 18%,
+    rgb(var(--seam) / 38%) 33%,
+    rgb(var(--seam) / 78%) 43%,
+    rgb(var(--seam) / 100%) 49%,
+    rgb(var(--seam) / 100%) 51%,
+    rgb(var(--seam) / 78%) 57%,
+    rgb(var(--seam) / 38%) 67%,
+    rgb(var(--seam) / 10%) 82%,
+    rgb(var(--seam) / 0%) 100%);
+}
+
+#TakeOff::before { --seam: 74 164 236; }       /* open sky into the clouds */
+#UprisingRocket::before { --seam: 6 13 40; }   /* high sky into space */
+#AsteroidBelt::before { --seam: 6 9 26; }     /* space into the landing */
+
+/* scene1: on phones the painted launch smoke was too small to see. */
+@media (max-width: 640px) {
+  .scene1-shell {
+    --scene1-smoke-width: 40vw;
+  }
+}

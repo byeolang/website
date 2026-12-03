@@ -35,6 +35,67 @@ const wrapRange = (value, min, max) => {
 // radians per second.
 const PLANET_SPIN_SPEED = 0.05;
 
+// colour that distance mixes into things out here.
+const SPACE_HAZE = "rgb(44, 38, 92)";
+
+const RIM_VERTEX = /* glsl */ `
+  varying vec3 vNormal;
+  varying vec3 vView;
+  varying vec2 vUv;
+  void main() {
+    vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vView = normalize(-viewPosition.xyz);
+    vUv = uv;
+    gl_Position = projectionMatrix * viewPosition;
+  }
+`;
+
+// glow around the planet, drawn on the back of a larger shell: nothing at the
+// shell's outline, strongest where it meets the planet. uEdge is that angle.
+const HALO_FRAGMENT = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  uniform float uEdge;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  void main() {
+    float depth = clamp(-dot(vNormal, vView) / uEdge, 0.0, 1.0);
+    gl_FragColor = vec4(uColor, pow(depth, 2.4) * uOpacity);
+    #include <colorspace_fragment>
+  }
+`;
+
+// thin air over the planet's own edge.
+const LIMB_FRAGMENT = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  void main() {
+    float facing = clamp(dot(vNormal, vView), 0.0, 1.0);
+    gl_FragColor = vec4(uColor, pow(1.0 - facing, 2.6) * smoothstep(0.0, 0.16, facing) * uOpacity);
+    #include <colorspace_fragment>
+  }
+`;
+
+// clouds that thin out toward the edge so their shell has no visible outline.
+const CLOUD_FRAGMENT = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform vec2 uRepeat;
+  uniform vec2 uOffset;
+  uniform float uOpacity;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  varying vec2 vUv;
+  void main() {
+    vec4 texel = texture2D(uMap, vUv * uRepeat + uOffset);
+    float facing = clamp(dot(vNormal, vView), 0.0, 1.0);
+    gl_FragColor = vec4(texel.rgb, texel.a * smoothstep(0.05, 0.75, facing) * uOpacity);
+    #include <colorspace_fragment>
+  }
+`;
+
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
 const isIPadLike = typeof navigator !== "undefined"
@@ -272,24 +333,34 @@ export class Scene3SpaceField {
       depthTest: true,
     });
 
-    this.previewPlanetAtmosphereMaterial = new THREE.MeshBasicMaterial({
-      map: this.previewPlanetAtmosphereTexture,
-      color: 0xcbd9ff,
+    const rimMaterial = (fragmentShader, uniforms, side = THREE.FrontSide) => new THREE.ShaderMaterial({
+      vertexShader: RIM_VERTEX,
+      fragmentShader,
+      uniforms,
+      side,
       transparent: true,
-      opacity: 0.82,
-      side: THREE.BackSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
 
-    this.previewPlanetCloudMaterial = new THREE.MeshBasicMaterial({
-      map: this.previewPlanetAtmosphereTexture,
-      color: 0xf4f7ff,
-      transparent: true,
-      opacity: 0.22,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+    // the halo shell is 1.14 times the planet: its outline meets the planet's at
+    // cos = sqrt(1 - (1 / 1.14)^2).
+    this.previewPlanetAtmosphereMaterial = rimMaterial(HALO_FRAGMENT, {
+      uColor: { value: new THREE.Color(0x9db4ff) },
+      uOpacity: { value: 0.8 },
+      uEdge: { value: Math.sqrt(1 - (1 / 1.14) ** 2) },
+    }, THREE.BackSide);
+
+    this.previewPlanetLimbMaterial = rimMaterial(LIMB_FRAGMENT, {
+      uColor: { value: new THREE.Color(0xc3d2ff) },
+      uOpacity: { value: 0.7 },
+    });
+
+    this.previewPlanetCloudMaterial = rimMaterial(CLOUD_FRAGMENT, {
+      uMap: { value: this.previewPlanetAtmosphereTexture },
+      uRepeat: { value: this.previewPlanetAtmosphereTexture.repeat },
+      uOffset: { value: this.previewPlanetAtmosphereTexture.offset },
+      uOpacity: { value: 0.22 },
     });
 
     this.previewPlanetRingGeometry = new THREE.RingGeometry(5.9, 7.6, 96);
@@ -329,10 +400,15 @@ export class Scene3SpaceField {
     this.previewPlanetRing.rotation.x = Math.PI * 0.47;
     this.previewPlanetRing.rotation.y = -0.16;
     this.previewPlanetRing.position.set(0, 0.08, 0);
-    this.previewPlanetRing.renderOrder = 30;
+    // after the planet and its clouds: the near half passes in front of the planet
+    // and the planet's depth hides the far half.
+    this.previewPlanetRing.renderOrder = 32.5;
     this.previewPlanetAtmosphere.renderOrder = 33;
+    this.previewPlanetLimb = new THREE.Mesh(this.previewPlanetGeometry, this.previewPlanetLimbMaterial);
+    this.previewPlanetLimb.scale.setScalar(1.004);
+    this.previewPlanetLimb.renderOrder = 33;
 
-    this.previewPlanetGroup.add(this.previewPlanetRing, this.previewPlanetMesh, this.previewPlanetClouds, this.previewPlanetAtmosphere);
+    this.previewPlanetGroup.add(this.previewPlanetRing, this.previewPlanetMesh, this.previewPlanetClouds, this.previewPlanetLimb, this.previewPlanetAtmosphere);
     this.root.add(this.previewPlanetGroup);
   }
 
@@ -376,7 +452,7 @@ export class Scene3SpaceField {
       laneY: [-0.82, 0.82],
       driftX: [0.995, 1.005],
       driftY: [0.995, 1.005],
-      base: [0.44, 0.7],
+      base: [0.285, 0.855], // mean 0.57, +-50%
       stretch: [0.96, 1.08],
       squash: [0.94, 1.04],
       rotation: [-0.2, 0.2],
@@ -386,8 +462,12 @@ export class Scene3SpaceField {
       renderOrder: 29,
     };
 
+    const farSources = [1, 2, 3, 4, 5].map((n) =>
+      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.png`, { size: 96, blur: 0.8, haze: 0.26 }));
+    this.asteroidTextures.push(...farSources);
+
     const makeEntry = () => {
-      const texture = asteroidSources[Math.floor(Math.random() * asteroidSources.length)];
+      const texture = farSources[Math.floor(Math.random() * farSources.length)];
       const material = new THREE.SpriteMaterial({
         map: texture,
         transparent: true,
@@ -423,6 +503,8 @@ export class Scene3SpaceField {
     for (let index = 0; index < layer.count; index += 1) {
       this.asteroidSprites.push(makeEntry());
     }
+
+    this._createMidAsteroids();
 
     this.mediumAsteroidGroup = new THREE.Group();
     this.root.add(this.mediumAsteroidGroup);
@@ -886,8 +968,9 @@ export class Scene3SpaceField {
 
     this.previewPlanetMaterial.opacity = visibility;
     this.previewPlanetMaterial.emissiveIntensity = mix(0.28, 0.44, travel) * visibility;
-    this.previewPlanetCloudMaterial.opacity = mix(0.14, 0.28, travel) * visibility;
-    this.previewPlanetAtmosphereMaterial.opacity = 0.88 * visibility;
+    this.previewPlanetCloudMaterial.uniforms.uOpacity.value = mix(0.14, 0.28, travel) * visibility;
+    this.previewPlanetAtmosphereMaterial.uniforms.uOpacity.value = 0.8 * visibility;
+    this.previewPlanetLimbMaterial.uniforms.uOpacity.value = 0.7 * visibility;
     this.previewPlanetRingMaterial.opacity = 0.28 * visibility;
   }
 
@@ -914,7 +997,8 @@ export class Scene3SpaceField {
       this._spinFrame = requestAnimationFrame(step);
     };
 
-    this._spinObserver = new IntersectionObserver(([entry]) => {
+    this._spinObserver = new IntersectionObserver((entries) => {
+      const entry = entries.at(-1);
       cancelAnimationFrame(this._spinFrame);
       previous = null;
       if (entry.isIntersecting && this.enabled) {
@@ -1083,6 +1167,112 @@ export class Scene3SpaceField {
     });
   }
 
+  // a rock painted with distance baked in: smaller, softer and veiled in haze.
+  _hazedTexture(path, { size, blur, haze }) {
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    const image = new Image();
+    image.onload = () => {
+      // kept in memory rather than on the GPU, so a lost GPU context cannot blank it.
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      // fill the square like the plain png does on a sprite, leaving only the
+      // blur's own margin, so the rock keeps its size on screen.
+      ctx.filter = `blur(${blur}px)`;
+      ctx.drawImage(image, blur, blur, size - blur * 2, size - blur * 2);
+      ctx.filter = "none";
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.globalAlpha = haze;
+      ctx.fillStyle = SPACE_HAZE;
+      ctx.fillRect(0, 0, size, size);
+      texture.needsUpdate = true;
+      if (this.enabled) this.renderer.render(this.scene, this.camera);
+    };
+    image.src = path;
+    return texture;
+  }
+
+  // the middle distance: scattered over the whole sky from the start like the
+  // far rocks, only nearer, so they drift a little faster.
+  _createMidAsteroids() {
+    const textures = [1, 2, 3, 4, 5].map((n) =>
+      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.png`, { size: 128, blur: 0.5, haze: 0.12 }));
+    this.asteroidTextures = [...(this.asteroidTextures ?? []), ...textures];
+
+    this.midAsteroidGroup = new THREE.Group();
+    this.root.add(this.midAsteroidGroup);
+
+    const narrow = (this.host.clientWidth || window.innerWidth) < 700;
+    const columns = narrow ? 5 : 9;
+    const rows = narrow ? 8 : 6;
+    this.midAsteroidSprites = Array.from({ length: columns * rows }, (_, index) => {
+      const material = new THREE.SpriteMaterial({
+        map: textures[Math.floor(Math.random() * textures.length)],
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+        depthTest: false,
+        toneMapped: false,
+      });
+      // vary the shade so the same picture does not read as a copy.
+      material.color.setHSL(randomBetween(0.05, 0.72), 0.12, randomBetween(0.7, 0.92));
+      const sprite = new THREE.Sprite(material);
+      this.midAsteroidGroup.add(sprite);
+
+      // one rock per cell of a loose grid: spread out, without clumps or holes.
+      const laneX = ((index % columns) + Math.random()) / columns * 2.2 - 1.1;
+      const laneY = (Math.floor(index / columns) + Math.random()) / rows * 1.8 - 0.9;
+
+      return {
+        sprite,
+        laneX,
+        laneY,
+        depth: randomBetween(42, 56),
+        travelDistance: randomBetween(8, 13),
+        radialDrift: randomBetween(2.8, 4.8),
+        size: randomBetween(0.5, 1.35) * (narrow ? 0.85 : 1),
+        stretch: randomBetween(0.85, 1.15),
+        rotation: randomBetween(0, Math.PI * 2),
+        spin: randomBetween(-0.7, 0.7),
+      };
+    });
+  }
+
+  _updateMidAsteroids(travel, originX, originY, forward, right, up, halfFovTan) {
+    if (!this.midAsteroidSprites?.length) {
+      return;
+    }
+
+    // distance to the planet's near side: rocks beyond it are behind the planet.
+    const planet = this.previewPlanetGroup;
+    const planetFront = planet
+      ? this.camera.position.distanceTo(planet.position) - 4.1 * planet.scale.x
+      : Infinity;
+
+    this.midAsteroidSprites.forEach((entry) => {
+      const depth = entry.depth - entry.travelDistance * travel;
+      const halfHeight = halfFovTan * depth * 1.14;
+      const halfWidth = halfHeight * this.camera.aspect;
+      const dx = entry.laneX - originX;
+      const dy = entry.laneY - originY;
+      const length = Math.hypot(dx, dy) || 1;
+      const drift = entry.radialDrift * travel * 0.06;
+
+      entry.sprite.position
+        .copy(this.camera.position)
+        .addScaledVector(forward, depth)
+        .addScaledVector(right, (entry.laneX + (dx / length) * drift) * halfWidth)
+        .addScaledVector(up, (entry.laneY + (dy / length) * drift) * halfHeight);
+      entry.sprite.scale.set(entry.size * entry.stretch, entry.size / entry.stretch, 1);
+      entry.sprite.material.rotation = entry.rotation + travel * entry.spin;
+      // above the far rocks; below the planet when behind it.
+      entry.sprite.renderOrder = depth > planetFront ? 29.5 : 34;
+    });
+  }
+
   _updateAsteroidSprites(progress, sourceState = this._getPlanetSourceState()) {
     if (!this.asteroidSprites?.length) {
       return;
@@ -1133,11 +1323,13 @@ export class Scene3SpaceField {
         entry.scaleBase * centerScale * entry.squash,
         1,
       );
-      entry.sprite.material.opacity = 1;
+      entry.sprite.material.opacity = 0.9;
       entry.sprite.material.rotation = entry.rotationBase
         + travel * entry.spin
         + entry.phase * Math.PI * 2;
     });
+
+    this._updateMidAsteroids(travel, planetScreenX, planetScreenY, forwardWorld, rightWorld, upWorld, halfFovTan);
 
     const updateRouteSprites = (entries, group, sceneProgress) => {
       if (!entries?.length) {
@@ -1293,6 +1485,9 @@ export class Scene3SpaceField {
     this.mediumAsteroidSprites?.forEach(({ sprite }) => {
       sprite.material?.dispose?.();
     });
+    this.midAsteroidSprites?.forEach(({ sprite }) => {
+      sprite.material?.dispose?.();
+    });
     this.largeAsteroidSprites?.forEach(({ sprite }) => {
       sprite.material?.dispose?.();
     });
@@ -1307,6 +1502,7 @@ export class Scene3SpaceField {
     this.earthTexture?.dispose?.();
     this.previewPlanetTexture?.dispose?.();
     this.previewPlanetAtmosphereTexture?.dispose?.();
+    this.previewPlanetLimbMaterial?.dispose?.();
     this.previewPlanetGeometry?.dispose?.();
     this.previewPlanetRingGeometry?.dispose?.();
     this.previewPlanetMaterial?.dispose?.();
