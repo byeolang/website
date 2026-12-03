@@ -1253,69 +1253,47 @@ class UprisingRocket extends Scene {
       {
         element: farLayer,
         mid: layerMid.far,
-        start: { xPercent: -4, yPercent: 14, scale: 0.08, autoAlpha: 0.12 },
-        end: { xPercent: 4, yPercent: -36, scale: -0.14, autoAlpha: 0.3 },
       },
       {
         element: deckLayer,
         mid: layerMid.deck,
-        start: { xPercent: -6, yPercent: 20, scale: 0.06, autoAlpha: 0.1 },
-        end: { xPercent: 6, yPercent: -64, scale: -0.32, autoAlpha: -0.4 },
       },
       {
         element: softLayer,
         mid: layerMid.soft,
-        start: { xPercent: -4, yPercent: 18, autoAlpha: 0.18 },
-        end: { xPercent: 4, yPercent: -48, autoAlpha: -0.22 },
       },
       {
         element: foreLayer,
         mid: layerMid.foreground,
-        start: { xPercent: -4, yPercent: 16, scale: 0.06, autoAlpha: 0.08 },
-        end: { xPercent: 4, yPercent: -44, scale: -0.3, autoAlpha: -0.4 },
       },
       {
         element: frameLayer,
         mid: layerMid.frame,
-        start: { yPercent: 10, autoAlpha: 0.08 },
-        end: { yPercent: -32, autoAlpha: -0.24 },
       },
       {
         element: mistLayer,
         mid: layerMid.mist,
-        start: { yPercent: 10, autoAlpha: 0.18 },
-        end: { yPercent: -28, autoAlpha: -0.28 },
       },
       {
         element: sunDisc,
         mid: layerMid.sun,
-        start: { autoAlpha: -0.2 },
-        end: { autoAlpha: 0.3 },
       },
     ];
 
-    // the layers above all drift upward, which left the bottom bare near the end.
-    const floorLayer = sceneEl.querySelector(".scene2-shell__layer--floor");
-    if (floorLayer) {
-      gsap.set(floorLayer, { yPercent: 55, autoAlpha: 0 });
-      this._floorTween = gsap.to(floorLayer, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: "power1.out" });
-      sceneTl.add(this._floorTween, 0.5);
-    }
-
-    parallax.forEach(({ element, mid, start, end }) => {
+    // the camera stands still and the rocket flies up through the clouds, so the
+    // clouds stay where they are: only a slight sideways drift, as in a wind.
+    // farther layers drift less.
+    const wind = new Map([[farLayer, 0.8], [deckLayer, 1.6], [softLayer, 1.8], [foreLayer, 2.4], [frameLayer, 3], [mistLayer, 3.4]]);
+    parallax.forEach(({ element, mid }) => {
       if (!element || !mid) return;
-      const startProps = {};
-      const midProps = {};
-      const endProps = {};
-      Object.keys(mid).forEach((prop) => {
-        const base = mid[prop] ?? 0;
-        startProps[prop] = base + (start[prop] ?? 0);
-        midProps[prop] = base;
-        endProps[prop] = base + (end[prop] ?? 0);
-      });
-      gsap.set(element, startProps);
-      sceneTl.to(element, { ...midProps, duration: 0.5, ease: "power2.out" }, 0);
-      sceneTl.to(element, { ...endProps, duration: 0.5, ease: "power2.in" }, 0.5);
+      gsap.set(element, mid);
+      const drift = wind.get(element);
+      if (!drift) return;
+      const x = mid.xPercent ?? gsap.getProperty(element, "xPercent") ?? 0;
+      // the front cloud picture is only as wide as the screen: enlarge it enough
+      // that drifting never shows its edge.
+      if (element === frameLayer) gsap.set(element, { scale: (mid.scale ?? 1) * 1.09 });
+      sceneTl.fromTo(element, { xPercent: x + drift }, { xPercent: x - drift, duration: 1, ease: "none" }, 0);
     });
 
     if (copyEl) {
@@ -1387,11 +1365,6 @@ class UprisingRocket extends Scene {
         tween.timeScale(tween.duration() / fade);
         tween.startTime(exit - fade);
       });
-
-    if (this._floorTween) {
-      const start = this._floorTween.startTime();
-      this._floorTween.timeScale(Math.max(1, this._floorTween.duration() / Math.max(exit - start, 0.1)));
-    }
 
     this.endAt(exit, sceneTl, originalDuration);
   }

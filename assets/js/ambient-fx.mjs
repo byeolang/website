@@ -2,11 +2,15 @@
 // scene's pinned box, draws only while that scene is on screen and sits behind
 // the copy. Glows are painted once into small sprites and then reused.
 
+import { Scene1SparkLayer } from './scene1-sparks.mjs';
+
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const rand = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const TAU = Math.PI * 2;
+// the site's dark mode is the night sky.
+const isNight = () => document.documentElement.classList.contains('dark-mode');
 
 function sprite(width, height, paint) {
     const canvas = document.createElement('canvas');
@@ -424,7 +428,7 @@ class AlienSky extends Layer {
     }
 }
 
-// the climb: sun rays and golden motes that rush past with the scroll.
+// the sun's rays behind the clouds.
 class Climb extends Layer {
     constructor(host, zIndex) {
         super(host, zIndex, 0.4);
@@ -450,8 +454,6 @@ class Climb extends Layer {
             }
         });
         this.sun = glow('255,236,190', 256, 0.08);
-        this.mote = glow('255,232,160', 32, 0.2);
-        this.motes = [];
         this.energy = 0;
         this.moved = 0;
         this.dirty = true;
@@ -461,6 +463,10 @@ class Climb extends Layer {
     // redrawing over this scene's blurred layers is costly even when nothing
     // changes, so repaint only while the page scrolls and as the rush dies out.
     needsFrame(seconds) {
+        if (this.night !== isNight()) {
+            this.night = isNight();
+            this.dirty = true;
+        }
         this.moved = Math.abs(window.scrollY - this.lastScroll);
         this.lastScroll = window.scrollY;
         this.energy = Math.max(this.energy * Math.pow(0.18, seconds), Math.min(1, this.moved / 30));
@@ -471,23 +477,18 @@ class Climb extends Layer {
 
     populate() {
         this.dirty = true;
-        const narrow = this.width < 700;
-        this.motes = Array.from({ length: narrow ? 22 : 48 }, () => ({
-            x: rand(0, this.width),
-            y: rand(0, this.height),
-            size: rand(3, 10),
-            speed: rand(14, 50),
-            phase: rand(0, TAU),
-        }));
     }
 
     draw(seconds, time) {
         const { ctx, width, height } = this;
-        const rush = 1 + this.energy * 9;
+        if (isNight()) return; // the moon has no rays.
 
         ctx.globalCompositeOperation = 'lighter';
-        const sx = width * 0.86;
-        const sy = height * 0.16;
+        // centred on the sun the scene already draws, wherever it is on this screen.
+        const disc = this.canvas.parentElement.querySelector('.scene2-shell__sun-disc')?.getBoundingClientRect();
+        const origin = this.canvas.getBoundingClientRect();
+        const sx = disc ? disc.left + disc.width / 2 - origin.left : width * 0.86;
+        const sy = disc ? disc.top + disc.height / 2 - origin.top : height * 0.16;
         ctx.save();
         ctx.translate(sx, sy);
         ctx.rotate(time * 0.04);
@@ -497,15 +498,6 @@ class Climb extends Layer {
         ctx.globalAlpha = 0.5 + 0.08 * Math.sin(time * 1.3);
         stamp(ctx, this.sun, sx, sy, 260 * this.unit);
 
-        for (const m of this.motes) {
-            m.y += m.speed * rush * seconds;
-            if (m.y > height + 10) {
-                m.y = -10;
-                m.x = rand(0, width);
-            }
-            ctx.globalAlpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * 3 + m.phase));
-            stamp(ctx, this.mote, m.x + Math.sin(time + m.phase) * 10, m.y, m.size);
-        }
 
     }
 }
@@ -514,9 +506,9 @@ class Climb extends Layer {
 // of the sky; "near" ones sit at the focus, crisp and white. LensCloud is the
 // blurred layer in front of the focus.
 const CLOUD_DEPTHS = {
-    far: { width: 300, blur: 1.6, haze: 0.66, tint: '#5aa4ec', alpha: 0.78, speed: 5 },
-    mid: { width: 520, blur: 0.7, haze: 0.32, tint: '#5599e6', alpha: 0.92, speed: 20 },
-    near: { width: 1024, blur: 0, haze: 0.03, tint: '#74b6f2', alpha: 0.92, speed: 70 },
+    far: { width: 300, blur: 1.6, haze: 0.66, tint: '#5aa4ec', alpha: 0.78, wind: 0.012 },
+    mid: { width: 520, blur: 0.7, haze: 0.32, tint: '#5599e6', alpha: 0.92, wind: 0.03 },
+    near: { width: 1024, blur: 0, haze: 0.03, tint: '#74b6f2', alpha: 0.92, wind: 0.06 },
 };
 
 // painted shapes: a tall heap, a long flat bank, a torn wisp and a small lopsided puff.
@@ -557,10 +549,10 @@ const CLOUDS_NARROW = {
 class Clouds extends Layer {
     constructor(host, zIndex, side) {
         super(host, zIndex, 0.75);
+        this.section = host.closest('section');
         this.side = side;
         this.items = [];
         this.baked = {};
-        this.energy = 0;
         this.dirty = true;
         this.lastScroll = window.scrollY;
         const used = new Set([...CLOUDS_WIDE[side], ...CLOUDS_NARROW[side]].map((c) => c.shape));
@@ -593,29 +585,30 @@ class Clouds extends Layer {
         this.dirty = true;
     }
 
-    // same rule as Climb: repaint only while the page scrolls.
-    needsFrame(seconds) {
-        const moved = Math.abs(window.scrollY - this.lastScroll);
+    // clouds hold their place. the wind moves them sideways a little as the story
+    // is scrolled, so repainting is only needed while the page scrolls.
+    needsFrame() {
+        const moved = Math.abs(window.scrollY - this.lastScroll) > 0.5;
         this.lastScroll = window.scrollY;
-        this.energy = Math.max(this.energy * Math.pow(0.18, seconds), Math.min(1, moved / 30));
-        const needed = this.dirty || this.energy > 0.04;
+        const needed = this.dirty || moved;
         this.dirty = false;
         return needed;
     }
 
-    draw(seconds) {
+    draw() {
         const { ctx, width, height } = this;
+        const section = this.canvas.closest('section') ?? this.section;
+        const range = section.offsetHeight - window.innerHeight;
+        const done = range > 0 ? Math.min(1, Math.max(0, 1 - (window.scrollY - section.offsetTop) / range)) : 0;
         for (const c of this.items) {
             const image = this.baked[`${c.shape}.${c.depth}`];
             if (!image) continue;
             const look = CLOUD_DEPTHS[c.depth];
             const w = c.w * width;
             const h = w * image.height / image.width;
-            c.py += look.speed * this.energy * 6 * seconds;
-            if (c.py - h / 2 > height) c.py = -h / 2;
             ctx.save();
             ctx.globalAlpha = look.alpha;
-            ctx.translate(c.px, c.py);
+            ctx.translate(c.px - (done - 0.5) * look.wind * width, c.py);
             if (c.flip) ctx.scale(-1, 1);
             ctx.drawImage(image, -w / 2, -h / 2, w, h);
             ctx.restore();
@@ -670,17 +663,17 @@ class LensCloud extends Layer {
         const w = width * (narrow ? rand(1.5, 2) : rand(1, 1.4));
         const image = pick(this.soft);
         const h = w * image.height / image.width;
-        const shift = rand(-0.25, 0.25) * width;
-        // the rocket climbs up and to the right, so the cloud slips past it from
-        // the upper right to the lower left.
+        const level = rand(0.2, 0.85) * height;
+        // the camera stands still, so even the closest cloud only rides the wind:
+        // from right to left, level.
         return {
             image,
             w,
             h,
-            from: [width * 0.9 + w * 0.3 + shift, -h * 0.5],
-            to: [width * 0.1 - w * 0.3 + shift, height + h * 0.5],
+            from: [width + w * 0.5, level],
+            to: [-w * 0.5, level + rand(-0.03, 0.03) * height],
             age: 0,
-            life: rand(1.1, 1.8),
+            life: rand(2.2, 3.2),
             alpha: rand(0.35, 0.55),
             flip: Math.random() < 0.5,
         };
@@ -698,7 +691,7 @@ class LensCloud extends Layer {
         }
         const { ctx } = this;
         ctx.save();
-        ctx.globalAlpha = p.alpha * Math.min(1, t * 5, (1 - t) * 4);
+        ctx.globalAlpha = p.alpha * (isNight() ? 0.4 : 1) * Math.min(1, t * 6, (1 - t) * 6);
         ctx.translate(p.from[0] + (p.to[0] - p.from[0]) * t, p.from[1] + (p.to[1] - p.from[1]) * t);
         if (p.flip) ctx.scale(-1, 1);
         ctx.drawImage(p.image, -p.w / 2, -p.h / 2, p.w, p.h);
@@ -903,6 +896,298 @@ class LaunchSmoke extends Layer {
     }
 }
 
+// a small canvas that follows something in a scene. repainting only a patch is
+// far cheaper than a full-screen layer over the blurred ones.
+class Patch {
+    constructor(host, zIndex) {
+        this.host = host;
+        this.canvas = document.createElement('canvas');
+        this.canvas.setAttribute('aria-hidden', 'true');
+        Object.assign(this.canvas.style, { position: 'absolute', left: '0', top: '0', pointerEvents: 'none', zIndex });
+        host.appendChild(this.canvas);
+        this.ctx = this.canvas.getContext('2d');
+        this.size = 0;
+        this.frame = null;
+        this.previous = 0;
+        new IntersectionObserver((entries) => (entries.at(-1).isIntersecting ? this.start() : this.stop()))
+            .observe(host);
+    }
+
+    // centres the patch on (x, y) of the host. resizes only when it has to.
+    place(x, y, size) {
+        if (Math.abs(size - this.size) > 2) {
+            this.size = Math.round(size);
+            this.canvas.width = this.canvas.height = this.size;
+            this.canvas.style.width = this.canvas.style.height = `${this.size}px`;
+        }
+        this.canvas.style.transform = `translate(${x - this.size / 2}px, ${y - this.size / 2}px)`;
+    }
+
+    start() {
+        if (this.frame) return;
+        this.previous = performance.now();
+        const step = (now) => {
+            this.frame = requestAnimationFrame(step);
+            // half the display rate is plenty here, and every repaint makes the
+            // browser blend this scene's filtered layers again.
+            if (now - this.previous < 30) return;
+            const seconds = Math.min(now - this.previous, 66) / 1000;
+            this.previous = now;
+            this.tick(seconds);
+        };
+        this.frame = requestAnimationFrame(step);
+    }
+
+    stop() {
+        cancelAnimationFrame(this.frame);
+        this.frame = null;
+    }
+}
+
+// glints around the sun. like pepper in food: few and small, drifting out along
+// its rays, and now and then one sharp flash so they are really noticed.
+class SunGlints extends Patch {
+    constructor(host, zIndex, sun) {
+        super(host, zIndex);
+        this.sun = sun;
+        this.glints = [];
+        this.flash = null;
+        this.nextGlint = 0.3;
+        this.nextFlash = 1.6;
+        this.core = glow('255,250,232', 64, 0.22);
+        this.halo = glow('255,226,160', 128);
+        // moonlight bleeding past the rim: strongest at the edge of the disc
+        // (0.38 of this sprite's radius) and gone well before the sprite ends.
+        this.bloom = sprite(256, 256, (ctx) => {
+            const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+            // faint over the disc itself, so its craters stay visible.
+            g.addColorStop(0, 'rgba(214,228,255,0.04)');
+            g.addColorStop(0.32, 'rgba(214,228,255,0.1)');
+            g.addColorStop(0.39, 'rgba(200,218,255,0.55)');
+            g.addColorStop(0.5, 'rgba(165,192,255,0.22)');
+            g.addColorStop(0.7, 'rgba(140,170,250,0.06)');
+            g.addColorStop(1, 'rgba(130,160,240,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 256, 256);
+        });
+        this.beam = sprite(128, 8, (ctx) => {
+            const g = ctx.createLinearGradient(0, 0, 128, 0);
+            g.addColorStop(0, 'rgba(255,230,180,0)');
+            g.addColorStop(0.5, 'rgba(255,255,245,1)');
+            g.addColorStop(1, 'rgba(255,230,180,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 3, 128, 2);
+        });
+    }
+
+    // a point on the ring around the sun, as angle and distance.
+    spot(near, far) {
+        return { angle: rand(0, TAU), distance: rand(near, far) };
+    }
+
+    star(x, y, reach, alpha) {
+        const { ctx } = this;
+        ctx.globalAlpha = alpha;
+        stamp(ctx, this.core, x, y, reach * 0.55);
+        stamp(ctx, this.beam, x, y, reach * 2, 4);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.PI / 2);
+        stamp(ctx, this.beam, 0, 0, reach * 2, 4);
+        ctx.restore();
+    }
+
+    // stars around the moon: they stay put and breathe. no halo, no burst.
+    twinkle(seconds, middle, radius) {
+        this.clock = (this.clock ?? 0) + seconds;
+        // the moon is 0.432 of its element wide (see the clip-path in the css).
+        const moon = this.sun.getBoundingClientRect().width * 0.432;
+        this.ctx.globalAlpha = 0.92 + 0.08 * Math.sin(this.clock * 0.9);
+        stamp(this.ctx, this.bloom, middle, middle, moon / 0.38);
+        this.stars ??= Array.from({ length: 11 }, () => ({
+            ...this.spot(0.45, 1.35), phase: rand(0, TAU), speed: rand(0.9, 2.4), reach: rand(0.025, 0.07) * radius,
+        }));
+        for (const star of this.stars) {
+            const shine = 0.5 + 0.5 * Math.sin(this.clock * star.speed + star.phase);
+            this.star(middle + Math.cos(star.angle) * star.distance * radius, middle + Math.sin(star.angle) * star.distance * radius,
+                star.reach, 0.2 + 0.75 * shine * shine);
+        }
+    }
+
+    tick(seconds) {
+        const pin = this.host.getBoundingClientRect();
+        const box = this.sun.getBoundingClientRect();
+        const radius = Math.max(box.width, 80);
+        this.place(box.left + box.width / 2 - pin.left, box.top + box.height / 2 - pin.top, radius * 3);
+        const { ctx, size } = this;
+        ctx.clearRect(0, 0, size, size);
+        ctx.globalCompositeOperation = 'lighter';
+        const middle = size / 2;
+
+        if (isNight()) {
+            this.twinkle(seconds, middle, radius);
+            return;
+        }
+
+        if ((this.nextGlint -= seconds) <= 0 && this.glints.length < 5) {
+            this.glints.push({ ...this.spot(0.22, 0.65), age: 0, life: rand(1.4, 2.6), reach: rand(0.05, 0.1) * radius });
+            this.nextGlint = rand(0.35, 0.9);
+        }
+        this.glints = this.glints.filter((g) => (g.age += seconds) < g.life);
+        for (const g of this.glints) {
+            const t = g.age / g.life;
+            const d = (g.distance + 0.35 * t) * radius; // slowly outward.
+            const shine = Math.sin(t * Math.PI) * (0.65 + 0.35 * Math.sin(g.age * 22));
+            this.star(middle + Math.cos(g.angle) * d, middle + Math.sin(g.angle) * d, g.reach, Math.max(0, shine) * 0.85);
+        }
+
+        if ((this.nextFlash -= seconds) <= 0) {
+            this.flash = { ...this.spot(0.15, 0.55), age: 0, life: 0.55 };
+            this.nextFlash = rand(3.2, 6);
+        }
+        const f = this.flash;
+        if (f && (f.age += seconds) < f.life) {
+            // up in an instant, gone more slowly.
+            const t = f.age / f.life;
+            const burst = t < 0.18 ? t / 0.18 : Math.pow(1 - (t - 0.18) / 0.82, 2);
+            const x = middle + Math.cos(f.angle) * f.distance * radius;
+            const y = middle + Math.sin(f.angle) * f.distance * radius;
+            ctx.globalAlpha = 0.6 * burst;
+            stamp(ctx, this.halo, x, y, radius * 0.6 * (0.6 + 0.4 * burst));
+            this.star(x, y, radius * 0.42 * burst + 4, burst);
+        }
+    }
+}
+
+// the stars of scene2's night sky, behind the clouds. painted once: they do
+// not move, and the few that twinkle are in SunGlints.
+class NightStars extends Layer {
+    constructor(host, zIndex) {
+        super(host, zIndex);
+        this.dirty = true;
+        new MutationObserver(() => { this.dirty = true; })
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    populate() {
+        this.dirty = true;
+    }
+
+    needsFrame() {
+        const needed = this.dirty;
+        this.dirty = false;
+        return needed;
+    }
+
+    draw() {
+        if (!isNight()) return;
+        const { ctx, width, height } = this;
+        const count = Math.round(Math.min(220, (width * height) / 4200));
+        for (let i = 0; i < count; i++) {
+            // a fixed scatter, so repainting never reshuffles the sky.
+            const at = (n) => (Math.sin(i * 12.9898 + n * 78.233) * 43758.5453 % 1 + 1) % 1;
+            const y = Math.pow(at(2), 1.4) * height * 0.75;
+            const size = 0.6 + at(3) * at(3) * 1.8;
+            ctx.globalAlpha = (0.35 + 0.65 * at(4)) * (1 - y / (height * 0.85));
+            ctx.fillStyle = at(5) > 0.85 ? '#ffe9c8' : '#e4eeff';
+            ctx.fillRect(at(1) * width, y, size, size);
+        }
+    }
+}
+
+// scene1's own sparks, tilted to follow scene2's rocket: the same shapes and
+// colours, and like there they flow with the scroll.
+class TiltedSparks extends Scene1SparkLayer {
+    // the host is rotated, so measure it by its layout box.
+    resize() {
+        if (!this.canvas || !this.ctx || !this.host) return;
+        this.width = this.host.offsetWidth;
+        this.height = this.host.offsetHeight;
+        this.canvas.width = Math.round(this.width * this.pixelRatio);
+        this.canvas.height = Math.round(this.height * this.pixelRatio);
+        this.canvas.style.width = `${this.width}px`;
+        this.canvas.style.height = `${this.height}px`;
+        this.ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
+        this.render();
+    }
+
+    _getEmitterPoint() {
+        return { x: this.width / 2, y: this.height / 2 };
+    }
+
+    _emissionStrength() {
+        return this.burn ?? 0;
+    }
+}
+
+function followWithSparks(pin, rocket, flame) {
+    const host = document.createElement('div');
+    host.id = 'scene2-sparks';
+    host.setAttribute('aria-hidden', 'true');
+    // local units of scene1's sparks. scaled up to this rocket by transform.
+    Object.assign(host.style, { position: 'absolute', left: '0', top: '0', width: '320px', height: '720px', pointerEvents: 'none', zIndex: '5' });
+    pin.appendChild(host);
+    rocket.id ||= 'scene2-rocket-core';
+    flame.id ||= 'scene2-rocket-flame';
+    const sparks = new TiltedSparks({ hostSelector: '#scene2-sparks', fireSelector: `#${flame.id}` });
+    if (!sparks.enabled) return;
+
+    const section = pin.closest('section');
+    let progress = null;
+    let painted = '';
+    let placed = '';
+    let sharpness = 0;
+    let frame = null;
+    let previous = 0;
+
+    const step = (now) => {
+        const seconds = Math.min(now - previous, 50) / 1000;
+        previous = now;
+        const area = pin.getBoundingClientRect();
+        const body = rocket.getBoundingClientRect();
+        const fire = flame.getBoundingClientRect();
+        const cx = body.left + body.width / 2;
+        const cy = body.top + body.height / 2;
+        const dx = fire.left + fire.width / 2 - cx;
+        const dy = fire.top + fire.height / 2 - cy;
+        const length = Math.hypot(dx, dy) || 1;
+        // the nozzle sits just behind the rocket's middle, toward the flame.
+        const nx = cx + (dx / length) * body.width * 0.07 - area.left;
+        const ny = cy + (dy / length) * body.width * 0.07 - area.top;
+        const scale = body.width / 420;
+        const burning = ny > -body.width && ny < area.height + body.width * 0.2 && Number(getComputedStyle(flame).opacity) > 0.15;
+
+        // keep the picture sharp at the size it is shown.
+        const ratio = Math.min(2, Math.max(0.75, scale * (window.devicePixelRatio || 1)));
+        if (Math.abs(ratio - sharpness) > 0.1) {
+            sharpness = sparks.pixelRatio = ratio;
+            sparks.resize();
+        }
+
+        const transform = `translate(${(nx - 160).toFixed(1)}px, ${(ny - 360).toFixed(1)}px) rotate(${Math.atan2(-dx, dy).toFixed(3)}rad) scale(${scale.toFixed(3)})`;
+        if (burning && transform !== placed) host.style.transform = placed = transform;
+
+        const range = section.offsetHeight - window.innerHeight;
+        const target = range > 0 ? Math.min(1, Math.max(0, 1 - (window.scrollY - section.offsetTop) / range)) : 0;
+        progress = progress === null ? target : progress + (target - progress) * (1 - Math.exp(-seconds * 6));
+        const state = `${burning} ${progress.toFixed(4)}`;
+        if (state !== painted) {
+            painted = state;
+            sparks.burn = burning ? 1 : 0;
+            sparks.setProgress(progress);
+        }
+        frame = requestAnimationFrame(step);
+    };
+
+    new IntersectionObserver((entries) => {
+        cancelAnimationFrame(frame);
+        if (entries.at(-1).isIntersecting) {
+            previous = performance.now();
+            frame = requestAnimationFrame(step);
+        }
+    }).observe(pin);
+}
+
 export function startAmbientFx() {
     if (reducedMotion) return;
 
@@ -926,6 +1211,13 @@ export function startAmbientFx() {
         new Clouds(sky, 15, 'front'); // in front of them.
         new Climb(sky, 15);
         new LensCloud(sky, 17);       // before the lens, still under the copy (20).
+        const sun = sky.querySelector('.scene2-shell__sun-disc');
+        const rocket = sky.querySelector('.scene2-shell__rocket-core');
+        const flame = sky.querySelector('.scene2-shell__rocket-flame');
+        if (sun) new SunGlints(sky, 3, sun); // beside the sun, behind the near clouds.
+        // above the flame, below the clouds that pass in front of the rocket.
+        if (rocket && flame) followWithSparks(sky, rocket, flame);
+        new NightStars(sky, 1);
     }
     // above the backdrop pictures, below the planet, the rocket and the copy.
     if (belt) new DeepSpace(belt, 3);
