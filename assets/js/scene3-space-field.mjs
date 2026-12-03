@@ -98,6 +98,47 @@ const CLOUD_FRAGMENT = /* glsl */ `
 
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
+// the belt's centre line, in screen units from -1 to 1 (up is positive): a
+// shallow arc rising to the right.
+export const beltHeight = (x) => -0.16 + 0.34 * x - 0.1 * x * x;
+const beltSlope = (x) => 0.34 - 0.2 * x;
+
+export const beltLayout = (narrow) => {
+  const gaussian = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  const rocks = Array.from({ length: narrow ? 300 : 480 }, () => {
+    const x = randomBetween(-1.15, 1.05);
+    // mostly packed along the centre line, thicker in places, with a few strays.
+    const thickness = 0.11 + 0.05 * Math.sin(x * 4.3 + 1.2);
+    const across = gaussian() * (Math.random() < 0.1 ? 0.5 : thickness * 1.5);
+    const big = Math.pow(Math.random(), 5); // many pebbles, a few boulders.
+    return {
+      x,
+      across,
+      size: (0.17 + big * 1.2 + Math.random() * 0.16) * (narrow ? 0.85 : 1),
+      opacity: randomBetween(0.75, 0.97),
+      depth: randomBetween(43, 55),
+      travelDistance: randomBetween(8, 11),
+      flow: randomBetween(0.07, 0.13),
+      radialDrift: randomBetween(2.8, 4.8),
+      stretch: randomBetween(0.85, 1.15),
+      rotation: randomBetween(0, Math.PI * 2),
+      spin: randomBetween(-0.7, 0.7),
+    };
+  });
+  const dust = Array.from({ length: 13 }, (_, i) => {
+    const x = -1.12 + i * 0.19 + randomBetween(-0.05, 0.05);
+    return {
+      x,
+      y: beltHeight(x) + gaussian() * 0.04,
+      depth: 56,
+      width: randomBetween(9, 14) * (narrow ? 0.6 : 1),
+      height: randomBetween(2.6, 4.4),
+      opacity: randomBetween(0.14, 0.26),
+    };
+  });
+  return { rocks, dust };
+};
+
 const isIPadLike = typeof navigator !== "undefined"
   && (
     /iPad|iPhone|iPod/.test(navigator.platform)
@@ -1195,50 +1236,61 @@ export class Scene3SpaceField {
     return texture;
   }
 
-  // the middle distance: scattered over the whole sky from the start like the
-  // far rocks, only nearer, so they drift a little faster.
+  // the middle distance: an asteroid belt crossing the sky behind the planet,
+  // with a thin glow of dust along it.
   _createMidAsteroids() {
     const textures = [1, 2, 3, 4, 5].map((n) =>
-      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.png`, { size: 128, blur: 0.5, haze: 0.12 }));
-    this.asteroidTextures = [...(this.asteroidTextures ?? []), ...textures];
+      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.png`, { size: 128, blur: 0.5, haze: 0.16 }));
+    const dust = this._createDustTexture();
+    this.asteroidTextures = [...(this.asteroidTextures ?? []), ...textures, dust];
 
     this.midAsteroidGroup = new THREE.Group();
     this.root.add(this.midAsteroidGroup);
 
     const narrow = (this.host.clientWidth || window.innerWidth) < 700;
-    const columns = narrow ? 5 : 9;
-    const rows = narrow ? 8 : 6;
-    this.midAsteroidSprites = Array.from({ length: columns * rows }, (_, index) => {
+    const layout = beltLayout(narrow);
+    const makeSprite = (options) => {
       const material = new THREE.SpriteMaterial({
-        map: textures[Math.floor(Math.random() * textures.length)],
         transparent: true,
-        opacity: 0.95,
         depthWrite: false,
         depthTest: false,
         toneMapped: false,
+        ...options,
       });
-      // vary the shade so the same picture does not read as a copy.
-      material.color.setHSL(randomBetween(0.05, 0.72), 0.12, randomBetween(0.7, 0.92));
       const sprite = new THREE.Sprite(material);
       this.midAsteroidGroup.add(sprite);
+      return sprite;
+    };
 
-      // one rock per cell of a loose grid: spread out, without clumps or holes.
-      const laneX = ((index % columns) + Math.random()) / columns * 2.2 - 1.1;
-      const laneY = (Math.floor(index / columns) + Math.random()) / rows * 1.8 - 0.9;
-
-      return {
-        sprite,
-        laneX,
-        laneY,
-        depth: randomBetween(42, 56),
-        travelDistance: randomBetween(8, 13),
-        radialDrift: randomBetween(2.8, 4.8),
-        size: randomBetween(0.5, 1.35) * (narrow ? 0.85 : 1),
-        stretch: randomBetween(0.85, 1.15),
-        rotation: randomBetween(0, Math.PI * 2),
-        spin: randomBetween(-0.7, 0.7),
-      };
+    this.beltDust = layout.dust.map((puff) => {
+      const sprite = makeSprite({ map: dust, opacity: puff.opacity });
+      sprite.renderOrder = 29.4; // behind the belt's rocks and the planet.
+      return { sprite, ...puff };
     });
+
+    this.midAsteroidSprites = layout.rocks.map((rock) => {
+      const sprite = makeSprite({ map: textures[Math.floor(Math.random() * textures.length)], opacity: rock.opacity });
+      // vary the shade so the same picture does not read as a copy.
+      sprite.material.color.setHSL(randomBetween(0.05, 0.72), 0.12, randomBetween(0.66, 0.9));
+      return { sprite, ...rock };
+    });
+  }
+
+  // a soft round smudge of dust, painted once.
+  _createDustTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(176, 160, 214, 1)");
+    g.addColorStop(0.5, "rgba(150, 136, 200, 0.4)");
+    g.addColorStop(1, "rgba(130, 120, 190, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
   }
 
   _updateMidAsteroids(travel, originX, originY, forward, right, up, halfFovTan) {
@@ -1251,21 +1303,32 @@ export class Scene3SpaceField {
     const planetFront = planet
       ? this.camera.position.distanceTo(planet.position) - 4.1 * planet.scale.x
       : Infinity;
+    const place = (sprite, x, y, depth) => {
+      const halfHeight = halfFovTan * depth * 1.14;
+      sprite.position
+        .copy(this.camera.position)
+        .addScaledVector(forward, depth)
+        .addScaledVector(right, x * halfHeight * this.camera.aspect)
+        .addScaledVector(up, y * halfHeight);
+    };
+
+    this.beltDust.forEach((puff) => {
+      place(puff.sprite, puff.x, puff.y, puff.depth);
+      puff.sprite.scale.set(puff.width, puff.height, 1);
+      puff.sprite.material.rotation = Math.atan(beltSlope(puff.x) / this.camera.aspect);
+    });
 
     this.midAsteroidSprites.forEach((entry) => {
       const depth = entry.depth - entry.travelDistance * travel;
-      const halfHeight = halfFovTan * depth * 1.14;
-      const halfWidth = halfHeight * this.camera.aspect;
-      const dx = entry.laneX - originX;
-      const dy = entry.laneY - originY;
+      // the rocks orbit: they slide along the belt as the scene goes by.
+      const x = entry.x + entry.flow * travel;
+      const y = beltHeight(x) + entry.across;
+      const dx = x - originX;
+      const dy = y - originY;
       const length = Math.hypot(dx, dy) || 1;
-      const drift = entry.radialDrift * travel * 0.06;
+      const drift = entry.radialDrift * travel * 0.025;
 
-      entry.sprite.position
-        .copy(this.camera.position)
-        .addScaledVector(forward, depth)
-        .addScaledVector(right, (entry.laneX + (dx / length) * drift) * halfWidth)
-        .addScaledVector(up, (entry.laneY + (dy / length) * drift) * halfHeight);
+      place(entry.sprite, x + (dx / length) * drift, y + (dy / length) * drift, depth);
       entry.sprite.scale.set(entry.size * entry.stretch, entry.size / entry.stretch, 1);
       entry.sprite.material.rotation = entry.rotation + travel * entry.spin;
       // above the far rocks; below the planet when behind it.
@@ -1486,6 +1549,9 @@ export class Scene3SpaceField {
       sprite.material?.dispose?.();
     });
     this.midAsteroidSprites?.forEach(({ sprite }) => {
+      sprite.material?.dispose?.();
+    });
+    this.beltDust?.forEach(({ sprite }) => {
       sprite.material?.dispose?.();
     });
     this.largeAsteroidSprites?.forEach(({ sprite }) => {

@@ -198,8 +198,11 @@ class Meteors {
 
 // twinkling stars, a few of them large with a cross-shaped flare.
 class Stars {
-    constructor(skyShare = 1) {
+    // flareScale and flareSpread: size of the large stars, and how much it varies.
+    constructor(skyShare = 1, flareScale = 1, flareSpread = 0) {
         this.skyShare = skyShare;
+        this.flareScale = flareScale;
+        this.flareSpread = flareSpread;
         this.items = [];
         this.halo = glow('190,215,255', 128);
         this.core = glow('255,255,255', 64, 0.25);
@@ -223,6 +226,7 @@ class Stars {
             speed: rand(0.8, 2.8),
             phase: rand(0, TAU),
             flare: i % 14 === 0,
+            scale: this.flareScale * rand(1 - this.flareSpread, 1 + this.flareSpread),
         }));
     }
 
@@ -236,16 +240,16 @@ class Stars {
             if (s.flare) {
                 // bloom: a wide faint halo, a bright heart and soft rays.
                 const swell = shine * shine;
-                const reach = 14 + 36 * swell;
+                const reach = (14 + 36 * swell) * s.scale;
                 ctx.globalAlpha = 0.2 + 0.45 * swell;
-                stamp(ctx, this.halo, s.x, s.y, 30 + 50 * swell);
+                stamp(ctx, this.halo, s.x, s.y, (30 + 50 * swell) * s.scale);
                 ctx.globalAlpha = 0.6 + 0.4 * swell;
-                stamp(ctx, this.core, s.x, s.y, 7 + 9 * swell);
-                stamp(ctx, this.beam, s.x, s.y, reach * 2, 5);
+                stamp(ctx, this.core, s.x, s.y, (7 + 9 * swell) * s.scale);
+                stamp(ctx, this.beam, s.x, s.y, reach * 2, 5 * Math.max(0.6, s.scale));
                 ctx.save();
                 ctx.translate(s.x, s.y);
                 ctx.rotate(Math.PI / 2);
-                stamp(ctx, this.beam, 0, 0, reach * 2, 5);
+                stamp(ctx, this.beam, 0, 0, reach * 2, 5 * Math.max(0.6, s.scale));
                 ctx.restore();
             }
         }
@@ -254,28 +258,140 @@ class Stars {
     }
 }
 
-// the asteroid belt's backdrop: coloured nebulae and a slowly turning galaxy.
-// the rocks live in scene3-space-field.mjs, on the camera's own path.
+// a spiral galaxy seen face on, as three pictures that turn at slightly
+// different speeds: its nebulae, its star dust and its brighter stars.
+function paintGalaxy() {
+    const SIZE = 640;
+    const MID = SIZE / 2;
+    const bell = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    // a point on one of two arms. t: 0 at the core, 1 at the tip.
+    const onArm = (t, spread) => {
+        const angle = (Math.random() < 0.5 ? 0 : Math.PI) + Math.log(1 + t * 9) * 2.35 + bell() * spread;
+        const radius = 18 + t * 250 + bell() * 22;
+        return [MID + Math.cos(angle) * radius, MID + Math.sin(angle) * radius];
+    };
+    const layer = (paint) => sprite(SIZE, SIZE, (ctx) => {
+        ctx.globalCompositeOperation = 'lighter';
+        paint(ctx);
+    });
+    const puff = (ctx, image, x, y, width, alpha) => {
+        ctx.globalAlpha = alpha;
+        stamp(ctx, image, x, y, width);
+    };
+
+    const nebulae = layer((ctx) => {
+        const disk = glow('110,120,230', 256);
+        const blue = glow('90,150,255', 64);
+        const violet = glow('165,105,235', 64);
+        const rose = glow('255,105,170', 64, 0.15);
+        const teal = glow('80,215,225', 64);
+        puff(ctx, disk, MID, MID, SIZE * 0.95, 0.2);
+        for (let i = 0; i < 520; i++) {
+            const t = Math.pow(Math.random(), 0.9);
+            puff(ctx, pick([blue, blue, violet]), ...onArm(t, 0.26), rand(26, 74), 0.075 * (1 - t * 0.6));
+        }
+        // star-forming knots: small bright clouds strung along the arms.
+        for (let i = 0; i < 46; i++) {
+            const t = rand(0.15, 0.85);
+            puff(ctx, pick([rose, rose, teal]), ...onArm(t, 0.14), rand(10, 30), rand(0.2, 0.45));
+        }
+        // wider glowing gas clouds resting on the arms.
+        const rosy = glow('215,80,175', 128);
+        const sea = glow('55,175,215', 128);
+        for (let i = 0; i < 12; i++) {
+            puff(ctx, i % 2 ? rosy : sea, ...onArm(rand(0.2, 0.9), 0.3), rand(80, 150), rand(0.12, 0.2));
+        }
+        // dust lanes darken the inner edge of the arms.
+        ctx.globalCompositeOperation = 'destination-out';
+        const dark = glow('0,0,0', 64);
+        for (let i = 0; i < 150; i++) {
+            const t = rand(0.06, 0.8);
+            const [x, y] = onArm(t, 0.08);
+            puff(ctx, dark, MID + (x - MID) * 0.84, MID + (y - MID) * 0.84, rand(12, 26), 0.28);
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        puff(ctx, glow('255,214,170', 256), MID, MID, 230, 0.55);
+        puff(ctx, glow('255,244,220', 128, 0.2), MID, MID, 84, 0.8);
+    });
+
+    const dust = layer((ctx) => {
+        for (let i = 0; i < 5200; i++) {
+            const loose = Math.random() < 0.25; // faint stars between the arms.
+            const t = Math.pow(Math.random(), 1.1);
+            const [x, y] = onArm(t, loose ? 1.5 : 0.32);
+            ctx.fillStyle = t < 0.25 ? '#ffe2c4' : pick(['#a8c0ff', '#cdb4ff', '#eef4ff']);
+            ctx.globalAlpha = (1 - t * 0.8) * (loose ? 0.25 : rand(0.25, 0.7));
+            const size = rand(0.7, 1.7);
+            ctx.fillRect(x, y, size, size);
+        }
+    });
+
+    const stars = layer((ctx) => {
+        const point = glow('230,238,255', 32, 0.2);
+        for (let i = 0; i < 170; i++) {
+            const t = Math.random();
+            puff(ctx, point, ...onArm(t, 0.3), rand(3, 7), rand(0.35, 0.85) * (1 - t * 0.5));
+        }
+    });
+
+    // the few stars that twinkle, in the picture's own coordinates.
+    const glints = Array.from({ length: 9 }, () => {
+        const [x, y] = onArm(rand(0.1, 0.8), 0.25);
+        return { x: x - MID, y: y - MID, speed: rand(0.7, 1.9), phase: rand(0, TAU) };
+    });
+    return { SIZE, nebulae, dust, stars, glints, point: glow('255,255,255', 32, 0.25) };
+}
+
+// the asteroid belt's backdrop: coloured nebulae and a far galaxy. the rocks
+// live in scene3-space-field.mjs, on the camera's own path.
 class DeepSpace extends Layer {
     constructor(host, zIndex) {
         super(host, zIndex);
-        this.stars = new Stars();
+        // the large stars are half size here, give or take.
+        this.stars = new Stars(1, 0.5, 0.3);
         this.clouds = [glow('190,70,210', 256), glow('40,170,200', 256), glow('95,80,235', 256), glow('255,120,90', 256)];
-        this.galaxy = sprite(420, 420, (ctx) => {
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.drawImage(glow('255,226,190', 128, 0.1), 150, 150, 120, 120);
-            for (let i = 0; i < 2600; i++) {
-                const t = Math.random();
-                const angle = (i % 3) * (TAU / 3) + t * 5.2 + rand(-0.28, 0.28);
-                const radius = 12 + t * 190 + rand(-9, 9);
-                ctx.fillStyle = `rgba(${t < 0.35 ? '255,220,200' : pick(['150,180,255', '200,150,255', '230,240,255'])},${(1 - t) * 0.8 + 0.1})`;
-                ctx.fillRect(210 + Math.cos(angle) * radius, 210 + Math.sin(angle) * radius, rand(0.8, 2.4), rand(0.8, 2.4));
-            }
-        });
+        this.galaxy = paintGalaxy();
+        this.turned = 0;
     }
 
     populate() {
         this.stars.populate(this.width, this.height);
+    }
+
+    drawGalaxy(seconds, time) {
+        const { ctx, width, height, galaxy } = this;
+        const narrow = width < 700;
+        const span = (narrow ? 330 : 400) * this.unit;
+        this.turned += seconds; // from zero, so the three pictures stay aligned.
+
+        // a faint veil of its own around it.
+        ctx.save();
+        ctx.translate(width * (narrow ? 0.76 : 0.34), height * (narrow ? 0.72 : 0.22));
+        ctx.rotate(-0.42);
+        ctx.globalAlpha = 0.16;
+        stamp(ctx, this.clouds[2], 0, 0, span * 1.6, span * 0.8);
+        ctx.globalAlpha = 0.09;
+        stamp(ctx, this.clouds[0], -span * 0.28, span * 0.08, span * 0.9, span * 0.5);
+        ctx.scale(1, 0.46); // seen at a slant.
+
+        // far away: faint, and turning very slowly.
+        for (const [image, speed, alpha] of [[galaxy.nebulae, 0.014, 0.62], [galaxy.dust, 0.017, 0.6], [galaxy.stars, 0.02, 0.7]]) {
+            ctx.save();
+            ctx.rotate(this.turned * speed);
+            ctx.globalAlpha = alpha;
+            stamp(ctx, image, 0, 0, span);
+            ctx.restore();
+        }
+        const turn = this.turned * 0.02;
+        const scale = span / galaxy.SIZE;
+        for (const g of galaxy.glints) {
+            const shine = Math.pow(0.5 + 0.5 * Math.sin(time * g.speed + g.phase), 3);
+            ctx.globalAlpha = 0.15 + 0.75 * shine;
+            const x = (g.x * Math.cos(turn) - g.y * Math.sin(turn)) * scale;
+            const y = (g.x * Math.sin(turn) + g.y * Math.cos(turn)) * scale;
+            stamp(ctx, galaxy.point, x, y, 3 + 5 * shine, (3 + 5 * shine) / 0.46);
+        }
+        ctx.restore();
     }
 
     draw(seconds, time) {
@@ -292,15 +408,7 @@ class DeepSpace extends Layer {
                     big * s, big * s * 0.62);
             });
 
-        ctx.save();
-        ctx.translate(width * (width < 700 ? 0.8 : 0.36), height * (width < 700 ? 0.7 : 0.2));
-        ctx.rotate(-0.45);
-        ctx.scale(1, 0.42); // seen at a slant.
-        ctx.rotate(time * 0.05);
-        ctx.globalAlpha = 0.85;
-        stamp(ctx, this.galaxy, 0, 0, 420 * this.unit);
-        ctx.restore();
-
+        this.drawGalaxy(seconds, time);
         this.stars.draw(ctx, time);
     }
 }
