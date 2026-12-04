@@ -243,6 +243,7 @@ class DreamLanding extends Scene {
     const rocketGroupEl = sceneEl.querySelector(".scene4-shell__rocket-group");
     const rocketFireEl = sceneEl.querySelector(".scene4-shell__rocket-fire");
     const dustEl = sceneEl.querySelector(".scene4-shell__landing-dust");
+    const shadowEl = sceneEl.querySelector(".scene4-shell__rocket-shadow");
 
     gsap.set(skyEl, {
       scale: 1.08,
@@ -316,6 +317,14 @@ class DreamLanding extends Scene {
       transformOrigin: "50% 8%",
     });
 
+    gsap.set(shadowEl, {
+      xPercent: -50,
+      yPercent: -50,
+      autoAlpha: 0,
+      scale: 0.22,
+      transformOrigin: "50% 50%",
+    });
+
     gsap.set(dustEl, {
       xPercent: -50,
       yPercent: -50,
@@ -376,67 +385,67 @@ class DreamLanding extends Scene {
       autoAlpha: 0.42,
       yPercent: 12,
       scale: 1.02,
-      duration: 0.52,
+      duration: 0.46,
       ease: "power1.out",
-    }, 0.16);
+    }, 0.14);
 
     tl.to(glowEl, {
       autoAlpha: 0.56,
       yPercent: 0,
       scale: 1,
-      duration: 0.62,
+      duration: 0.42,
       ease: "sine.out",
-    }, 0.68);
+    }, 0.6);
 
     tl.to(ridgeEl, {
       autoAlpha: 0.62,
       yPercent: 16,
       scale: 1.04,
-      duration: 0.54,
+      duration: 0.46,
       ease: "power1.out",
-    }, 0.14);
+    }, 0.12);
 
     tl.to(ridgeEl, {
       autoAlpha: 0.78,
       yPercent: 0,
       scale: 1,
-      duration: 0.66,
+      duration: 0.44,
       ease: "sine.out",
-    }, 0.66);
+    }, 0.58);
 
     tl.to(surfaceEl, {
       autoAlpha: 0.82,
       yPercent: 18,
       scale: 1.04,
-      duration: 0.6,
+      duration: 0.44,
       ease: "power1.out",
-    }, 0.22);
+    }, 0.18);
 
     tl.to(surfaceEl, {
       autoAlpha: 1,
       yPercent: 0,
       scale: 1,
-      duration: 0.62,
+      duration: 0.4,
       ease: "sine.out",
-    }, 0.78);
+    }, 0.62);
 
     tl.to(rearCrystalEl, {
       xPercent: 0,
       yPercent: 0,
       autoAlpha: 0.68,
       scale: 0.96,
-      duration: 0.52,
+      duration: 0.48,
       ease: "power1.out",
-    }, 0.72);
+    }, 0.54);
 
     tl.to(frontCrystalEl, {
       xPercent: 0,
       yPercent: 0,
       autoAlpha: 0.88,
       scale: 1,
-      duration: 0.5,
+      duration: 0.44,
       ease: "power1.out",
-    }, 0.82);
+    }, 0.58);
 
     tl.to(rocketGroupEl, {
       y: "-8vh",
@@ -447,20 +456,21 @@ class DreamLanding extends Scene {
     }, 0);
 
     tl.to(rocketGroupEl, {
-      y: "1vh",
-      scale: 1.03,
+      y: "-3.5vh",
+      scale: 1.01,
       rotation: -0.18,
-      duration: 0.44,
+      duration: 0.38,
       ease: "sine.inOut",
     }, 0.36);
 
+    // touches down at 1.02; the bounce below settles it.
     tl.to(rocketGroupEl, {
       y: "0vh",
       scale: 1,
       rotation: 0,
-      duration: 0.38,
-      ease: "power2.out",
-    }, 0.88);
+      duration: 0.28,
+      ease: "sine.in",
+    }, 0.74);
 
     tl.to(rocketFireEl, {
       autoAlpha: 0.24,
@@ -565,22 +575,47 @@ class DreamLanding extends Scene {
     const engineSparks = new Scene4EngineSparks({
       host: sparkHostEl,
       fire: rocketFireEl,
+      ground: shadowEl,
     });
 
-    if (atmosphereField.enabled || engineSparks.enabled) {
-      const syncSceneFourFx = () => {
-        if (atmosphereField.enabled) {
-          atmosphereField.setPhase(tl.time(), tl.duration());
-        }
+    const rocketEl = sceneEl.querySelector(".scene4-shell__rocket");
+    // the terrain is still rising while the rocket comes down, so the ground
+    // under it is not a fixed line: follow the terrain.
+    const followGround = () => {
+      const offset = (gsap.getProperty(surfaceEl, "yPercent") / 100) * surfaceEl.offsetHeight;
+      // css puts the shadow's centre where the rocket's feet end up.
+      const line = shadowEl.offsetTop + offset;
+      const frame = shellEl.getBoundingClientRect();
+      const altitude = Math.max(0, line - (rocketEl.getBoundingClientRect().bottom - frame.top));
+      // wider and darker the nearer the rocket is to the ground.
+      const nearness = 1 - gsap.utils.clamp(0, 1, altitude / (frame.height * 0.45));
+      gsap.set(shadowEl, {
+        y: offset,
+        scale: 0.22 + 0.78 * nearness,
+        autoAlpha: 0.96 * nearness * nearness,
+      });
 
-        if (engineSparks.enabled) {
-          engineSparks.setPhase(tl.time());
-        }
-      };
+      // the flame cannot reach below the ground it is landing on.
+      const fire = rocketFireEl.getBoundingClientRect();
+      const over = fire.bottom - frame.top - line;
+      const cut = fire.height > 0 ? gsap.utils.clamp(0, 100, (over / fire.height) * 100) : 0;
+      rocketFireEl.style.clipPath = `inset(0 0 ${cut.toFixed(1)}% 0)`;
+    };
 
-      gsap.ticker.add(syncSceneFourFx);
-      syncSceneFourFx();
-    }
+    const syncSceneFourFx = () => {
+      followGround();
+
+      if (atmosphereField.enabled) {
+        atmosphereField.setPhase(tl.time(), tl.duration());
+      }
+
+      if (engineSparks.enabled) {
+        engineSparks.setPhase(tl.time());
+      }
+    };
+
+    gsap.ticker.add(syncSceneFourFx);
+    syncSceneFourFx();
 
     return tl;
   }

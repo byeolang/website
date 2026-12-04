@@ -3640,3 +3640,16 @@ html.dark-mode #UprisingRocket .scene2-shell__sun-disc {
     mask-image: linear-gradient(to bottom, #000 45%, transparent);
   }
 }
+
+/* scene4: the rocket's shadow on the ground, where its feet will stand. */
+#DreamLanding .scene4-shell__rocket-shadow {
+  position: absolute;
+  z-index: 10;
+  left: var(--scene4-landing-x);
+  top: calc(var(--scene4-landing-y) + var(--scene4-rocket-width) * 0.82);
+  width: calc(var(--scene4-rocket-width) * 2.1);
+  height: calc(var(--scene4-rocket-width) * 0.46);
+  background: radial-gradient(closest-side, rgba(3, 1, 14, 0.95) 0, rgba(3, 1, 14, 0.78) 42%, rgba(3, 1, 14, 0.3) 72%, rgba(3, 1, 14, 0) 100%);
+  pointer-events: none;
+  opacity: 0;
+}

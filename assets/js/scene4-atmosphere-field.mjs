@@ -111,7 +111,11 @@ export class Scene4AtmosphereField {
       return {
         x,
         y,
-        size: randomBetween(2.2, 4.6),
+        size: 2.4 * randomBetween(0.75, 1.25),
+        wait: randomBetween(0, 7),
+        age: 0,
+        life: 0,
+        peak: 0,
         phase: Math.random(),
         rate: randomBetween(0.16, 0.34),
         strength: randomBetween(0.35, 0.95),
@@ -336,13 +340,20 @@ export class Scene4AtmosphereField {
     const sceneFade = 0.35 + 0.65 * amount;
 
     this.sparkleSeeds.forEach((seed, index) => {
-      const flashCycle = (this.time * seed.rate + seed.phase) % 1;
-      const flash = smoothstep(0.02, 0.045, flashCycle) * (1 - smoothstep(0.045, 0.085, flashCycle));
-      const afterglow = smoothstep(0.085, 0.12, flashCycle) * (1 - smoothstep(0.12, 0.2, flashCycle)) * 0.18;
+      // each star waits a random while, then flashes: nothing repeats.
+      seed.wait -= 0.016;
+      if (seed.wait <= 0) {
+        seed.age = 0;
+        seed.life = randomBetween(0.2, 1.6);
+        seed.peak = randomBetween(0.35, 1) * seed.strength;
+        seed.wait = seed.life + (Math.random() < 0.2 ? 0.05 : randomBetween(1, 9));
+      }
+      seed.age += 0.016;
+      const flash = seed.age < seed.life ? Math.sin((seed.age / seed.life) * Math.PI) ** 2 * seed.peak : 0;
       const breathe = 0.18 + Math.sin(this.time * 0.55 + seed.phase * Math.PI * 2) * 0.04;
 
-      this.sparkleAlphas[index] = Math.min(0.95, (breathe + flash * seed.strength + afterglow) * sceneFade);
-      this.sparkleSizes[index] = seed.size * (1 + flash * 1.35);
+      this.sparkleAlphas[index] = Math.min(0.95, (breathe + flash) * sceneFade);
+      this.sparkleSizes[index] = seed.size * (1 + flash * 0.7);
     });
 
     this.sparkleGeometry.attributes.particleAlpha.needsUpdate = true;

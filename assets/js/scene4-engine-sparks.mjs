@@ -15,9 +15,10 @@ const pseudo = (seed) => {
 };
 
 export class Scene4EngineSparks {
-  constructor({ host, fire }) {
+  constructor({ host, fire, ground }) {
     this.host = host;
     this.fire = fire;
+    this.ground = ground;
     this.enabled = false;
     this.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
 
@@ -41,7 +42,7 @@ export class Scene4EngineSparks {
   }
 
   _initParticles() {
-    this.count = window.innerWidth <= 760 ? 280 : 560;
+    this.count = window.innerWidth <= 760 ? 520 : 1100;
     this.positions = new Float32Array(this.count * 3);
     this.colors = new Float32Array(this.count * 3);
     this.sizes = new Float32Array(this.count);
@@ -68,6 +69,17 @@ export class Scene4EngineSparks {
 
     this.host.replaceChildren(this.canvas);
 
+    this.glow = document.createElement("canvas");
+    this.glow.width = this.glow.height = 32;
+    const glowCtx = this.glow.getContext("2d");
+    const gradient = glowCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gradient.addColorStop(0, "rgba(255, 248, 236, 1)");
+    gradient.addColorStop(0.25, "rgba(255, 206, 110, 0.72)");
+    gradient.addColorStop(0.62, "rgba(255, 150, 44, 0.18)");
+    gradient.addColorStop(1, "rgba(255, 120, 32, 0)");
+    glowCtx.fillStyle = gradient;
+    glowCtx.fillRect(0, 0, 32, 32);
+
     this._handleResize = () => this.resize();
     window.addEventListener("resize", this._handleResize);
 
@@ -92,6 +104,7 @@ export class Scene4EngineSparks {
     this.canvas.height = Math.max(1, Math.round(this.height * this.pixelRatio));
     this.canvas.style.width = `${this.width}px`;
     this.canvas.style.height = `${this.height}px`;
+    this.painted = null;
     this.ctx.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
     this.render();
   }
@@ -105,7 +118,7 @@ export class Scene4EngineSparks {
 
   _emissionStrength(time) {
     const firstBurn = smoothstep(0.2, 0.34, time) * (1 - smoothstep(0.56, 0.7, time)) * 0.56;
-    const brakingBurn = smoothstep(0.5, 0.66, time) * (1 - smoothstep(1.02, 1.24, time));
+    const brakingBurn = smoothstep(0.5, 0.66, time) * (1 - smoothstep(1.1, 1.42, time));
     return clamp(Math.max(firstBurn, brakingBurn) * 1.18);
   }
 
@@ -149,6 +162,16 @@ export class Scene4EngineSparks {
     };
   }
 
+  // the height of the ground in the canvas, where the rocket will stand.
+  _getGroundLine() {
+    if (!this.ground) {
+      return Infinity;
+    }
+
+    const rect = this.ground.getBoundingClientRect();
+    return rect.top - this.host.getBoundingClientRect().top + rect.height * 0.5;
+  }
+
   setPhase(time) {
     if (!this.enabled) {
       return;
@@ -157,6 +180,14 @@ export class Scene4EngineSparks {
     this.time = Math.max(0, time);
     const intensity = this._emissionStrength(this.time);
     const emitter = this._getEmitterPoint();
+    const ground = this._getGroundLine();
+
+    // the picture only depends on these: do not paint the same one again.
+    const state = `${this.time.toFixed(4)} ${emitter.x.toFixed(1)} ${emitter.y.toFixed(1)} ${ground.toFixed(1)} ${this.width} ${this.height}`;
+    if (state === this.painted) {
+      return;
+    }
+    this.painted = state;
 
     for (let index = 0; index < this.count; index += 1) {
       const offset = index * 3;
@@ -189,6 +220,16 @@ export class Scene4EngineSparks {
       this.positions[offset + 1] = emitter.y + downwardTravel;
       this.positions[offset + 2] = 0;
 
+      // sparks that reach the ground are thrown out sideways along it.
+      // each lands at its own depth, so they cover a patch and not a line.
+      const floor = ground + (seed.heat - 0.4) * (window.innerWidth <= 760 ? 18 : 34);
+      const below = this.positions[offset + 1] - floor;
+      if (below > 0) {
+        const side = seed.spread < 0.5 ? -1 : 1;
+        this.positions[offset] += side * below * (1.2 + seed.curl * 2.6);
+        this.positions[offset + 1] = floor - Math.abs(Math.sin(below * 0.05 + seed.phase * 6)) * below * 0.5;
+      }
+
       const driftVelocity = (seed.spread - 0.5) * (14 + age * 24) + Math.cos(age * 8 + seed.curl * 5.4) * 3.8;
       const dropVelocity = 18 + seed.speed * 30 + age * 48;
       const velocityLength = Math.hypot(driftVelocity, dropVelocity) || 1;
@@ -199,6 +240,11 @@ export class Scene4EngineSparks {
       this.trails[offset] = (driftVelocity / velocityLength) * trailLength;
       this.trails[offset + 1] = (dropVelocity / velocityLength) * trailLength;
       this.trails[offset + 2] = trailWidth;
+      if (below > 0) {
+        const side = seed.spread < 0.5 ? -1 : 1;
+        this.trails[offset] = side * trailLength * 0.8;
+        this.trails[offset + 1] = (seed.curl - 0.65) * trailLength * 0.7;
+      }
 
       const brightness = (1 - age * 0.76) * (0.72 + intensity * 1.05) * tier.brightnessMul;
       const heatMix = 1 - age * (0.84 + seed.heat * 0.08);
@@ -258,16 +304,9 @@ export class Scene4EngineSparks {
       this.ctx.lineTo(tailX, tailY);
       this.ctx.stroke();
 
-      const glowGradient = this.ctx.createRadialGradient(x, y, 0, x, y, size * 1.2);
-      glowGradient.addColorStop(0, `rgba(255, 248, 236, ${Math.min(alpha, 0.9)})`);
-      glowGradient.addColorStop(0.25, `rgba(${Math.round(r * 255)}, ${Math.round(g * 238)}, ${Math.round((b + 0.02) * 160)}, ${alpha * 0.68})`);
-      glowGradient.addColorStop(0.62, `rgba(255, 150, 44, ${alpha * 0.16})`);
-      glowGradient.addColorStop(1, "rgba(255, 120, 32, 0)");
-
-      this.ctx.fillStyle = glowGradient;
-      this.ctx.beginPath();
-      this.ctx.arc(x, y, size * 1.2, 0, Math.PI * 2);
-      this.ctx.fill();
+      this.ctx.globalAlpha = Math.min(alpha, 0.9);
+      this.ctx.drawImage(this.glow, x - size * 1.2, y - size * 1.2, size * 2.4, size * 2.4);
+      this.ctx.globalAlpha = 1;
     }
 
     this.ctx.globalCompositeOperation = "source-over";

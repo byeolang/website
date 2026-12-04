@@ -199,8 +199,10 @@ class Meteors {
 // twinkling stars, a few of them large with a cross-shaped flare.
 class Stars {
     // flareScale and flareSpread: size of the large stars, and how much it varies.
-    constructor(skyShare = 1, flareScale = 1, flareSpread = 0) {
+    // irregular: the large stars flash at random moments instead of in a cycle.
+    constructor(skyShare = 1, flareScale = 1, flareSpread = 0, irregular = false) {
         this.skyShare = skyShare;
+        this.irregular = irregular;
         this.flareScale = flareScale;
         this.flareSpread = flareSpread;
         this.items = [];
@@ -227,14 +229,40 @@ class Stars {
             phase: rand(0, TAU),
             flare: i % 14 === 0,
             scale: this.flareScale * rand(1 - this.flareSpread, 1 + this.flareSpread),
+            wait: rand(0, 6),
+            age: 0,
+            life: 0,
+            peak: 0,
         }));
     }
 
+    // a large star's brightness when nothing repeats: dim, then a flash of random
+    // length and strength after a random wait, now and then twice in a row.
+    flash(s, seconds, time) {
+        if ((s.wait -= seconds) <= 0) {
+            s.age = 0;
+            s.life = rand(0.25, 2.2);
+            s.peak = rand(0.35, 1);
+            s.wait = s.life + (Math.random() < 0.25 ? 0.05 : rand(0.8, 7));
+        }
+        s.age += seconds;
+        const burst = s.age < s.life ? Math.sin((s.age / s.life) * Math.PI) ** 2 * s.peak : 0;
+        const breathe = 0.1 + 0.06 * Math.sin(time * s.speed + s.phase) * Math.sin(time * s.speed * 0.37 + s.phase * 2.3);
+        return Math.min(1, breathe + burst);
+    }
+
     draw(ctx, time) {
+        const seconds = Math.min(0.1, Math.max(0, time - (this.last ?? time)));
+        this.last = time;
         ctx.globalCompositeOperation = 'lighter';
         ctx.fillStyle = '#eaf2ff';
         for (const s of this.items) {
-            const shine = 0.5 + 0.5 * Math.sin(time * s.speed + s.phase);
+            let shine = 0.5 + 0.5 * Math.sin(time * s.speed + s.phase);
+            if (this.irregular) {
+                shine = s.flare
+                    ? this.flash(s, seconds, time)
+                    : 0.5 + 0.5 * Math.sin(time * s.speed + s.phase) * Math.sin(time * s.speed * 0.41 + s.phase * 1.7);
+            }
             ctx.globalAlpha = 0.25 + 0.7 * shine;
             ctx.fillRect(s.x, s.y, s.size, s.size);
             if (s.flare) {
@@ -418,18 +446,21 @@ class DeepSpace extends Layer {
 class AlienSky extends Layer {
     constructor(host, zIndex) {
         super(host, zIndex);
-        this.stars = new Stars(0.6);
+        // half size, give or take a quarter, twinkling without a pattern.
+        this.stars = new Stars(0.6, 0.5, 0.25, true);
+        this.auroraShift = rand(0, TAU);
         this.meteors = new Meteors({ every: [1.4, 3.2], size: [0.4, 0.85] });
         this.curtains = ['80,255,190', '90,180,255', '215,110,255'].map((rgb) =>
             sprite(8, 256, (ctx) => {
                 const g = ctx.createLinearGradient(0, 0, 0, 256);
                 g.addColorStop(0, `rgba(${rgb},0)`);
-                g.addColorStop(0.72, `rgba(${rgb},0.9)`);
+                g.addColorStop(0.45, `rgba(${rgb},0.25)`);
+                g.addColorStop(0.84, `rgba(${rgb},0.9)`);
                 g.addColorStop(1, `rgba(${rgb},0)`);
                 ctx.fillStyle = g;
                 ctx.fillRect(0, 0, 8, 256);
             }));
-        this.planet = sprite(360, 260, (ctx) => {
+        const planet = sprite(360, 260, (ctx) => {
             const ring = (from, to) => {
                 ctx.save();
                 ctx.translate(180, 130);
@@ -463,6 +494,21 @@ class AlienSky extends Layer {
             }
             ctx.restore();
             ring(0, Math.PI); // and the half in front of it.
+        });
+        // far away: softer, and washed toward the colour of the sky, most of all
+        // low down. it stays solid, so that comets pass behind it.
+        this.planet = sprite(360, 260, (ctx) => {
+            ctx.filter = 'blur(1.1px)';
+            ctx.drawImage(planet, 0, 0);
+            ctx.filter = 'none';
+            ctx.globalCompositeOperation = 'source-atop';
+            ctx.fillStyle = 'rgba(54,46,106,0.54)';
+            ctx.fillRect(0, 0, 360, 260);
+            const low = ctx.createLinearGradient(0, 60, 0, 220);
+            low.addColorStop(0, 'rgba(54,46,106,0)');
+            low.addColorStop(1, 'rgba(54,46,106,0.55)');
+            ctx.fillStyle = low;
+            ctx.fillRect(0, 0, 360, 260);
         });
         this.moon = sprite(96, 96, (ctx) => {
             const body = ctx.createRadialGradient(36, 32, 4, 48, 48, 46);
@@ -502,30 +548,48 @@ class AlienSky extends Layer {
         const narrow = width < 700;
         this.stars.draw(ctx, time);
 
-        ctx.globalCompositeOperation = 'lighter';
-        this.curtains.forEach((curtain, i) => {
-            for (let x = 0; x < width; x += 8) {
-                const wave = Math.sin(x * 0.006 + time * 0.35 + i * 2.1) + 0.5 * Math.sin(x * 0.017 - time * 0.5 + i);
-                const fold = 0.5 + 0.5 * Math.sin(x * 0.045 + time * 1.1 + i * 4);
-                ctx.globalAlpha = 0.1 + 0.22 * fold * fold;
-                ctx.drawImage(curtain, x, height * (0.1 + 0.07 * i) + wave * height * 0.06, 8, height * (0.22 + 0.08 * fold));
-            }
-        });
+        // comets are farther than the planet, so they are painted first.
+        this.meteors.draw(ctx, seconds, width, height * 0.8, this.unit);
 
         // on narrow screens the copy fills the top, so the planet moves down.
         const px = width * 0.8;
-        const py = height * (narrow ? 0.62 : 0.22) + Math.sin(time * 0.4) * 6;
+        const py = height * (narrow ? 0.62 : 0.22) + Math.sin(time * 0.4) * 2;
         const ps = (narrow ? 250 : 330) * this.unit;
-        ctx.globalAlpha = 0.45;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.16;
         stamp(ctx, this.halo, px, py, ps * 1.25);
         ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 0.95;
+        ctx.globalAlpha = 1;
         stamp(ctx, this.planet, px, py, ps, ps * (260 / 360));
+        ctx.globalAlpha = 0.95;
         stamp(ctx, this.moon, width * (narrow ? 0.16 : 0.62), height * (narrow ? 0.6 : 0.1) - Math.sin(time * 0.3) * 5, 52 * this.unit);
 
-        this.meteors.draw(ctx, seconds, width, height * 0.8, this.unit);
-
+        // the aurora is in this world's own air, in front of all of that. only a
+        // patch of a curtain shows at a time, then fades away again.
         ctx.globalCompositeOperation = 'lighter';
+        this.curtains.forEach((curtain, i) => {
+            const swell = Math.sin(time * 0.13 + i * 2.4 + this.auroraShift);
+            const show = Math.max(0, (swell - 0.3) / 0.7);
+            if (!show) return;
+            const centre = width * (0.22 + 0.28 * i + 0.14 * Math.sin(time * 0.045 + i * 3));
+            const reach = width * (narrow ? 0.55 : 0.32);
+            const step = 4;
+            // one hanging sheet: its hem waves slowly and its rays are only a
+            // faint grain, so neighbouring columns never read as separate drops.
+            for (let x = Math.floor((centre - reach) / step) * step; x < centre + reach; x += step) {
+                // never below zero: canvas ignores a negative alpha and would
+                // paint this column with the previous, solid one.
+                const edge = Math.max(0, 1 - ((x - centre) / reach) ** 2);
+                const hem = height * (0.31 + 0.07 * i)
+                    + height * 0.05 * Math.sin(x * 0.0052 + time * 0.22 + i * 2.1)
+                    + height * 0.018 * Math.sin(x * 0.014 - time * 0.31 + i);
+                const tall = height * (0.21 + 0.04 * Math.sin(x * 0.009 + time * 0.17 + i * 4));
+                const ray = 0.84 + 0.16 * Math.sin(x * 0.058 + time * 0.7 + i * 4) * Math.sin(x * 0.021 - time * 0.4);
+                ctx.globalAlpha = 0.34 * ray * edge * show;
+                ctx.drawImage(curtain, x, hem - tall, step, tall * 1.1);
+            }
+        });
+
         for (const m of this.motes) {
             m.y -= m.speed * seconds;
             if (m.y < height * 0.55) m.y = height + 10;
