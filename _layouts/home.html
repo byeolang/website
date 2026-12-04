@@ -199,7 +199,8 @@
             <div class="scene3-shell__bg" aria-hidden="true"></div>
 
             <div class="scene3-shell__layer scene3-shell__layer--backdrop" aria-hidden="true">
-              {% include scene-image.html name="scene3-space-backdrop-deep" class="scene3-shell__image scene3-shell__image--backdrop" %}
+              {% comment %}upright screens enlarge it to cover the height, so they need the full size.{% endcomment %}
+              {% include scene-image.html name="scene3-space-backdrop-deep" class="scene3-shell__image scene3-shell__image--backdrop" sm_media="(max-width: 900px) and (min-aspect-ratio: 1/1)" %}
             </div>
 
             <div class="scene3-shell__layer scene3-shell__layer--nebula" aria-hidden="true">

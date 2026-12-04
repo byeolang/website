@@ -9,11 +9,13 @@ Params:
   alt     (optional) alt text, default ""
   attrs   (optional) extra raw attributes, e.g. 'data-asteroid="large-a"'
   loading (optional) "eager" | "lazy", default "lazy"
+  sm_media (optional) media query that picks the small WebP
 {%- endcomment -%}
 {%- assign base = "assets/images/scenes/" | append: include.name -%}
 {%- assign loading = include.loading | default: "lazy" -%}
+{%- assign sm_media = include.sm_media | default: "(max-width: 900px)" -%}
 <picture>
-  <source type="image/webp" media="(max-width: 900px)" srcset="{{ base }}-sm.webp">
+  <source type="image/webp" media="{{ sm_media }}" srcset="{{ base }}-sm.webp">
   <source type="image/webp" srcset="{{ base }}.webp">
   <img{% if include.class %} class="{{ include.class }}"{% endif %} src="{{ base }}.png" alt="{{ include.alt }}" decoding="async" loading="{{ loading }}"{% if include.attrs %} {{ include.attrs }}{% endif %} />
 </picture>

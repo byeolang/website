@@ -3625,3 +3625,18 @@ html.dark-mode #UprisingRocket .scene2-shell__sun-disc {
   /* nothing may spill past the edge of the moon. */
   clip-path: circle(21.6% at 50% 50%);
 }
+
+/* scene3 on upright screens: the wide space pictures would stop partway down
+   and leave a hard edge. let the backdrop cover the whole screen, and fade the
+   lower edge of the nebula over it. */
+@media (max-aspect-ratio: 1/1) {
+  #AsteroidBelt .scene3-shell__image--backdrop {
+    height: 118%;
+    object-fit: cover;
+  }
+
+  #AsteroidBelt .scene3-shell__image--nebula {
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  }
+}

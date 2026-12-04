@@ -115,14 +115,15 @@ export const beltLayout = (narrow) => {
       x,
       across,
       size: (0.17 + big * 1.2 + Math.random() * 0.16) * (narrow ? 0.85 : 1),
-      opacity: randomBetween(0.75, 0.97),
-      depth: randomBetween(43, 55),
-      travelDistance: randomBetween(8, 11),
-      flow: randomBetween(0.07, 0.13),
-      radialDrift: randomBetween(2.8, 4.8),
+      opacity: randomBetween(0.7, 0.9),
+      // distant things hardly move: little approach, drift and spin.
+      depth: randomBetween(39, 51),
+      travelDistance: randomBetween(1.5, 2.5),
+      flow: randomBetween(0.02, 0.04),
+      radialDrift: randomBetween(0.5, 1),
       stretch: randomBetween(0.85, 1.15),
       rotation: randomBetween(0, Math.PI * 2),
-      spin: randomBetween(-0.7, 0.7),
+      spin: randomBetween(-0.15, 0.15),
     };
   });
   const dust = Array.from({ length: 13 }, (_, i) => {
@@ -1236,11 +1237,11 @@ export class Scene3SpaceField {
     return texture;
   }
 
-  // the middle distance: an asteroid belt crossing the sky behind the planet,
-  // with a thin glow of dust along it.
+  // an asteroid belt far behind the planet, with a thin glow of dust along it.
+  // it reads as distant through haze, softness and slow movement, not size.
   _createMidAsteroids() {
     const textures = [1, 2, 3, 4, 5].map((n) =>
-      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.png`, { size: 128, blur: 0.5, haze: 0.16 }));
+      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.png`, { size: 128, blur: 0.9, haze: 0.42 }));
     const dust = this._createDustTexture();
     this.asteroidTextures = [...(this.asteroidTextures ?? []), ...textures, dust];
 
@@ -1262,16 +1263,24 @@ export class Scene3SpaceField {
       return sprite;
     };
 
-    this.beltDust = layout.dust.map((puff) => {
-      const sprite = makeSprite({ map: dust, opacity: puff.opacity });
-      sprite.renderOrder = 29.4; // behind the belt's rocks and the planet.
+    // the whole belt is drawn before the planet (31), so the planet never has
+    // to pass through it. one run of dust lies behind the rocks and a thinner
+    // veil over them, like air in between.
+    const dustPuff = (puff, opacity, renderOrder) => {
+      const sprite = makeSprite({ map: dust, opacity });
+      sprite.renderOrder = renderOrder;
       return { sprite, ...puff };
-    });
+    };
+    this.beltDust = [
+      ...layout.dust.map((puff) => dustPuff(puff, puff.opacity, 29.4)),
+      ...layout.dust.map((puff) => dustPuff(puff, puff.opacity * 0.5, 29.6)),
+    ];
 
     this.midAsteroidSprites = layout.rocks.map((rock) => {
       const sprite = makeSprite({ map: textures[Math.floor(Math.random() * textures.length)], opacity: rock.opacity });
-      // vary the shade so the same picture does not read as a copy.
-      sprite.material.color.setHSL(randomBetween(0.05, 0.72), 0.12, randomBetween(0.66, 0.9));
+      // dim and bluish with distance, varied so copies do not show.
+      sprite.material.color.setHSL(randomBetween(0.6, 0.76), 0.24, randomBetween(0.52, 0.72));
+      sprite.renderOrder = 29.5; // above the far rocks, always behind the planet.
       return { sprite, ...rock };
     });
   }
@@ -1298,11 +1307,6 @@ export class Scene3SpaceField {
       return;
     }
 
-    // distance to the planet's near side: rocks beyond it are behind the planet.
-    const planet = this.previewPlanetGroup;
-    const planetFront = planet
-      ? this.camera.position.distanceTo(planet.position) - 4.1 * planet.scale.x
-      : Infinity;
     const place = (sprite, x, y, depth) => {
       const halfHeight = halfFovTan * depth * 1.14;
       sprite.position
@@ -1331,8 +1335,6 @@ export class Scene3SpaceField {
       place(entry.sprite, x + (dx / length) * drift, y + (dy / length) * drift, depth);
       entry.sprite.scale.set(entry.size * entry.stretch, entry.size / entry.stretch, 1);
       entry.sprite.material.rotation = entry.rotation + travel * entry.spin;
-      // above the far rocks; below the planet when behind it.
-      entry.sprite.renderOrder = depth > planetFront ? 29.5 : 34;
     });
   }
 
