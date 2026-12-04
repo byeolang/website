@@ -1182,7 +1182,7 @@ package "Parser Package" {
 package "AST Package" {
     class "stela" as stela {
         + sub(name) : stela&
-        + add(child) : void
+        + put(child) : void
         + del(name) : void
         + asStr() : string
         + accept(info, visitor) : void
@@ -1246,14 +1246,13 @@ verStela --|> valStela
 package "Result Hierarchy" {
     abstract class "stela" as stela {
         + sub(name) : stela&
-        + add(child) : void
+        + put(child) : void
         + del(name) : void
         + asStr() : string
         + accept(info, visitor) : void
     }
 
     class "defStela" as defStela
-    class "rootStela" as rootStela
     class "valStela" as valStela
     class "strStela" as strStela
     class "verStela" as verStela
@@ -1261,13 +1260,12 @@ package "Result Hierarchy" {
     class "nulStela" as nulStela
 }
 
-stelaParser ..> rootStela : Create
+stelaParser ..> defStela : Create
 
 defStela --|> stela
 valStela --|> stela
 arrStela --|> stela
 nulStela --|> stela
-rootStela --|> defStela
 strStela --|> valStela
 verStela --|> valStela
 @enduml
