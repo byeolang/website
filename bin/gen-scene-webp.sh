@@ -5,6 +5,12 @@
 #   <name>.webp      full-resolution WebP (quality 82)
 #   <name>-sm.webp   small WebP for narrow viewports (<=960px wide, quality 65)
 #
+# Transparency is compressed lossy (cwebp keeps it lossless by default, and
+# for clouds, mist or rocks it was most of the file): ALPHA_QUALITY halves
+# those files with no visible change. Images whose transparency fades in wide,
+# smooth gradients would show bands at that level: list them in
+# SMOOTH_ALPHA_IMAGES to use SMOOTH_ALPHA_QUALITY instead.
+#
 # Used by `rake images:variants` locally and by the GitHub Actions deploy.
 # Portable across macOS and Linux: needs `cwebp` (brew/apt: webp) and python3.
 #
@@ -14,6 +20,9 @@ SCENES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/assets/images/scene
 FULL_QUALITY=82
 SMALL_QUALITY=65
 SMALL_WIDTH=960
+ALPHA_QUALITY=70
+SMOOTH_ALPHA_QUALITY=75
+SMOOTH_ALPHA_IMAGES=" scene4-horizon-glow scene4-landing-dust-soft scene3-target-planet-atmosphere "
 
 if ! command -v cwebp >/dev/null 2>&1; then
   echo "cwebp not found. Install it with: brew install webp  (or: sudo apt-get install -y webp)" >&2
@@ -30,13 +39,19 @@ shopt -s nullglob
 for png in "$SCENES_DIR"/*.png; do
   base="${png%.png}"
 
-  cwebp -quiet -q "$FULL_QUALITY" "$png" -o "$base.webp"
+  alpha_q="$ALPHA_QUALITY"
+  case "$SMOOTH_ALPHA_IMAGES" in
+    *" $(basename "$base") "*) alpha_q="$SMOOTH_ALPHA_QUALITY" ;;
+  esac
+  alpha=(-alpha_q "$alpha_q" -alpha_filter best)
+
+  cwebp -quiet -q "$FULL_QUALITY" "${alpha[@]}" "$png" -o "$base.webp"
 
   # Only downscale when the source is wider than SMALL_WIDTH; never upscale.
   if [ "$(png_width "$png")" -gt "$SMALL_WIDTH" ]; then
-    cwebp -quiet -q "$SMALL_QUALITY" -resize "$SMALL_WIDTH" 0 "$png" -o "$base-sm.webp"
+    cwebp -quiet -q "$SMALL_QUALITY" "${alpha[@]}" -resize "$SMALL_WIDTH" 0 "$png" -o "$base-sm.webp"
   else
-    cwebp -quiet -q "$SMALL_QUALITY" "$png" -o "$base-sm.webp"
+    cwebp -quiet -q "$SMALL_QUALITY" "${alpha[@]}" "$png" -o "$base-sm.webp"
   fi
 
   count=$((count + 1))
