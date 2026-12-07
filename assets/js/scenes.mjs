@@ -35,9 +35,12 @@ const HOME_LOADER_COPY = Object.freeze({
   ready: "READY",
 });
 
-const HOME_SCENE_PRELOAD_ASSETS = Object.freeze([
-  "assets/images/scenes/scene3-target-planet-surface-texture.png",
-  "assets/images/scenes/scene3-target-planet-atmosphere.png",
+// the page opens on scene1 and scene2 comes next, so the loader waits only for
+// these. the later scenes are 26 screens of scrolling away: they load behind
+// the scenes, nearest first. home.css keeps their images from loading during boot.
+const HOME_DEFERRED_SCENE_SELECTORS = Object.freeze([
+  "#AsteroidBelt",
+  "#DreamLanding",
 ]);
 
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
@@ -72,49 +75,30 @@ const waitForWindowLoad = () => new Promise((resolve) => {
 
 const waitForDocumentFonts = () => document.fonts?.ready ?? Promise.resolve();
 
-const toAbsoluteAssetUrl = (path) => new URL(path, window.location.href).href;
+// loads an <img> the page shows, through its own <picture>, so it fetches
+// the variant the browser picked (webp, -sm) and not the png fallback in src.
+const loadImageElement = async (image) => {
+  image.loading = "eager";
 
-const preloadImageAsset = (url) => new Promise((resolve) => {
-  const image = new Image();
-  let settled = false;
-
-  const finalize = () => {
-    if (settled) {
-      return;
-    }
-
-    settled = true;
-    image.onload = null;
-    image.onerror = null;
-    resolve();
-  };
-
-  image.decoding = "async";
-  image.onload = finalize;
-  image.onerror = finalize;
-  image.src = url;
-
-  if (image.complete) {
-    if (typeof image.decode === "function") {
-      image.decode().catch(() => {}).finally(finalize);
-    } else {
-      finalize();
-    }
+  try {
+    await image.decode();
+  } catch {
+    // a broken image must not hold the scene back.
   }
-});
+};
 
-const collectHomePreloadAssets = () => {
-  const imageUrls = Array.from(
-    document.querySelectorAll("img[src]"),
-    (image) => image.getAttribute("src"),
-  )
-    .filter((src) => Boolean(src) && !src.startsWith("data:"))
-    .map(toAbsoluteAssetUrl);
+const isInDeferredScene = (element) =>
+  HOME_DEFERRED_SCENE_SELECTORS.some((selector) => element.closest(selector));
 
-  return [...new Set([
-    ...imageUrls,
-    ...HOME_SCENE_PRELOAD_ASSETS.map(toAbsoluteAssetUrl),
-  ])];
+const collectHomeBootImages = () => Array.from(
+  document.querySelectorAll("img"),
+).filter((image) => !isInDeferredScene(image));
+
+const loadDeferredSceneImages = async () => {
+  for (const selector of HOME_DEFERRED_SCENE_SELECTORS) {
+    const images = document.querySelectorAll(`${selector} img`);
+    await Promise.all(Array.from(images, loadImageElement));
+  }
 };
 
 const setHomeBootState = (state) => {
@@ -2068,8 +2052,8 @@ var scener = new Scener()
 
 const bootHome = async () => {
   const loader = new HomeBootLoader();
-  const assetUrls = collectHomePreloadAssets();
-  const totalSteps = assetUrls.length + 3;
+  const bootImages = collectHomeBootImages();
+  const totalSteps = bootImages.length + 3;
   let completedSteps = 0;
   let scenesStarted = false;
 
@@ -2098,7 +2082,7 @@ const bootHome = async () => {
   try {
     loader.setStatus(HOME_LOADER_COPY.loading);
     await Promise.all([
-      ...assetUrls.map((assetUrl) => trackStep(preloadImageAsset(assetUrl))),
+      ...bootImages.map((image) => trackStep(loadImageElement(image))),
       trackStep(waitForDocumentFonts()),
     ]);
 
@@ -2116,6 +2100,8 @@ const bootHome = async () => {
   } finally {
     await loader.finish();
   }
+
+  void loadDeferredSceneImages();
 };
 
 const onDocumentReady = (callback) => {
