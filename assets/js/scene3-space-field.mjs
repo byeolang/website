@@ -1,4 +1,4 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.min.js";
 
 const prefersReducedMotion = typeof window !== "undefined"
   && typeof window.matchMedia === "function"
@@ -343,8 +343,8 @@ export class Scene3SpaceField {
 
   _createPreviewPlanet() {
     const textureLoader = new THREE.TextureLoader();
-    this.previewPlanetTexture = textureLoader.load("assets/images/scenes/scene3-target-planet-surface-texture.png");
-    this.previewPlanetAtmosphereTexture = textureLoader.load("assets/images/scenes/scene3-target-planet-atmosphere.png");
+    this.previewPlanetTexture = textureLoader.load("assets/images/scenes/scene3-target-planet-surface-texture.webp");
+    this.previewPlanetAtmosphereTexture = textureLoader.load("assets/images/scenes/scene3-target-planet-atmosphere.webp");
 
     this.previewPlanetTexture.colorSpace = THREE.SRGBColorSpace;
     this.previewPlanetTexture.wrapS = THREE.RepeatWrapping;
@@ -466,19 +466,19 @@ export class Scene3SpaceField {
       return texture;
     };
     const asteroidSources = [
-      "assets/images/scenes/scene3-asteroid-small-01.png",
-      "assets/images/scenes/scene3-asteroid-small-02.png",
-      "assets/images/scenes/scene3-asteroid-small-03.png",
-      "assets/images/scenes/scene3-asteroid-small-04.png",
-      "assets/images/scenes/scene3-asteroid-small-05.png",
+      "assets/images/scenes/scene3-asteroid-small-01.webp",
+      "assets/images/scenes/scene3-asteroid-small-02.webp",
+      "assets/images/scenes/scene3-asteroid-small-03.webp",
+      "assets/images/scenes/scene3-asteroid-small-04.webp",
+      "assets/images/scenes/scene3-asteroid-small-05.webp",
     ].map(loadTexture);
     const mediumAsteroidSources = [
-      "assets/images/scenes/scene3-asteroid-medium-01.png",
-      "assets/images/scenes/scene3-asteroid-medium-02.png",
+      "assets/images/scenes/scene3-asteroid-medium-01.webp",
+      "assets/images/scenes/scene3-asteroid-medium-02.webp",
     ].map(loadTexture);
     const largeAsteroidSources = [
-      "assets/images/scenes/scene3-asteroid-large-01.png",
-      "assets/images/scenes/scene3-asteroid-large-02.png",
+      "assets/images/scenes/scene3-asteroid-large-01.webp",
+      "assets/images/scenes/scene3-asteroid-large-02.webp",
     ].map(loadTexture);
 
     this.asteroidTextures = [...asteroidSources, ...mediumAsteroidSources, ...largeAsteroidSources];
@@ -505,7 +505,7 @@ export class Scene3SpaceField {
     };
 
     const farSources = [1, 2, 3, 4, 5].map((n) =>
-      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.png`, { size: 96, blur: 0.8, haze: 0.26 }));
+      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.webp`, { size: 96, blur: 0.8, haze: 0.26 }));
     this.asteroidTextures.push(...farSources);
 
     const makeEntry = () => {
@@ -1241,7 +1241,7 @@ export class Scene3SpaceField {
   // it reads as distant through haze, softness and slow movement, not size.
   _createMidAsteroids() {
     const textures = [1, 2, 3, 4, 5].map((n) =>
-      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.png`, { size: 128, blur: 0.9, haze: 0.42 }));
+      this._hazedTexture(`assets/images/scenes/scene3-asteroid-small-0${n}.webp`, { size: 128, blur: 0.9, haze: 0.42 }));
     const dust = this._createDustTexture();
     this.asteroidTextures = [...(this.asteroidTextures ?? []), ...textures, dust];
 

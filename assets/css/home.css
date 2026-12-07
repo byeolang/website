@@ -10,6 +10,15 @@ body.home-booting {
   overflow: hidden;
 }
 
+/* the page boots scrolled to the top, where the last scenes sit: lazy images
+   there would count as on screen and load first. scenes.mjs loads them once
+   the first scenes are up. layout does not wait on them: they are absolute
+   layers in a pinned 100vh box. */
+html.js.home-booting #AsteroidBelt img,
+html.js.home-booting #DreamLanding img {
+  display: none;
+}
+
 html.no-js,
 html.no-js body.home-booting {
   overflow: auto;
